@@ -1,0 +1,1 @@
+{% load money %}{% with local=amount_minor|local_estimate:fx_local %}{% if local %}<small class="fx-estimate muted">about {{ local }}</small>{% endif %}{% endwith %}

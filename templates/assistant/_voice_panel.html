@@ -1,0 +1,19 @@
+{% comment %}Status line and command help for voice input; shown by assistant-chat.js only where voice works.{% endcomment %}
+<div class="voice-panel" data-voice-panel hidden>
+  <p class="voice-status" data-voice-status role="status" aria-live="polite"></p>
+  <details class="voice-help">
+    <summary>Voice commands</summary>
+    <ul>
+      <li>Speak normally to type your message, then say <q>send</q>.</li>
+      <li><q>Clear message</q> empties the box.</li>
+      {% if conversation %}
+      <li><q>Rename chat to …</q> renames this chat.</li>
+      <li><q>Star chat</q> or <q>unstar chat</q>.</li>
+      <li><q>Delete chat</q> opens the delete confirmation. Nothing is deleted without your click.</li>
+      {% endif %}
+      <li><q>New chat</q> starts a new conversation.</li>
+      <li><q>Stop listening</q> turns the microphone off.</li>
+    </ul>
+    <p class="muted">Your browser's speech service turns speech into text. In Chrome, that audio is processed by Google.</p>
+  </details>
+</div>

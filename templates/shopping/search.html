@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Shopping · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'assistant:index' %}"><span aria-hidden="true">←</span> Assistant</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Partner catalog</p>
+    <h1>Product search</h1>
+    <p class="muted">Search approved catalog entries and review exact terms before any purchase. Checkout stays unavailable until a production partner is connected.</p>
+  </div>
+</header>
+<section class="panel" aria-label="Search the catalog">
+  <form method="get" class="inline-form">
+    {% include "partials/form_fields.html" %}
+    <button type="submit">Search</button>
+  </form>
+</section>
+{% if form.is_bound %}
+<section class="result-grid" aria-label="Search results">
+  {% for item in items %}
+  <article class="panel">
+    <p class="eyebrow">{{ item.currency }}</p>
+    <h2>{{ item.title }}</h2>
+    <p class="muted">{{ item.seller }} · {{ item.variant|default:"Standard" }}</p>
+    <p class="partner-product-price"><strong>{{ item.price_minor|minor_amount }} {{ item.currency }}</strong> {% include "partials/fx_estimate.html" with amount_minor=item.price_minor %}</p>
+    <small>Observed {{ item.observed_at }}</small>
+    <form method="post" action="{% url 'shopping:proposal_create' item.id %}" class="partner-buy-form">
+      {% csrf_token %}
+      <label>Quantity <input name="quantity" type="number" min="1" max="100" value="1"></label>
+      <button type="submit">Create proposal</button>
+    </form>
+  </article>
+  {% empty %}
+  <div class="panel"><p class="empty">No catalog items match these filters.</p></div>
+  {% endfor %}
+</section>
+{% else %}
+<div class="panel"><p class="empty">Search by product name, or leave the search empty to see the full catalog.</p></div>
+{% endif %}
+{% include "partials/fx_attribution.html" %}
+{% endblock %}

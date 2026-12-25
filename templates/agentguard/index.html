@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}AgentGuard tasks · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'assistant:index' %}"><span aria-hidden="true">←</span> Assistant</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Policy-controlled work</p>
+    <h1>AgentGuard tasks</h1>
+    <p class="muted">Workers are identified by transfer key. Only deterministic rules and people authorize funds.</p>
+  </div>
+  <a class="button" href="{% url 'agentguard:create' %}">Create task</a>
+</header>
+<section class="panel" aria-label="Tasks">
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Task</th><th>Role</th><th>Counterparty</th><th>Status</th><th>Deadline</th></tr></thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr>
+          <td data-label="Task"><a href="{% url 'agentguard:detail' task.id %}"><strong>{{ task.title }}</strong></a></td>
+          <td data-label="Role">{% if user == task.owner %}Owner{% else %}Worker{% endif %}</td>
+          <td data-label="Counterparty">{% if user == task.owner %}{{ task.worker.public_name }}{% else %}{{ task.owner.public_name }}{% endif %}</td>
+          <td data-label="Status"><span class="status status-{{ task.status|lower }}">{{ task.get_status_display }}</span></td>
+          <td data-label="Deadline">{{ task.deadline }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">No owned or assigned tasks.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

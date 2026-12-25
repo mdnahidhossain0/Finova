@@ -1,0 +1,136 @@
+{% extends "base.html" %}{% load static %}{% block title %}Assistant · Finova{% endblock %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/assistant-particles.css' %}?v=20261120f"><link rel="stylesheet" href="{% static 'css/assistant-chat.css' %}?v=20261121b">{% endblock %}{% block extra_js %}<script src="{% static 'js/assistant-particles.js' %}?v=20261120f" defer></script><script src="{% static 'js/assistant-chat.js' %}?v=20261121a" defer></script>{% endblock %}{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">AI Assistant</p>
+    <h1>Conversations</h1>
+    <p class="muted">Plan, compare, estimate, and prepare purchases. Financial actions always require your confirmation.</p>
+  </div>
+  <div class="quick-actions">
+    <a class="button button-secondary" href="{% url 'assistant:apps' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Connections
+    </a>
+    <a class="button button-secondary" href="{% url 'agent:index' %}">Assistant tasks</a>
+    <a class="button" href="{% url 'assistant:new' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New conversation
+    </a>
+  </div>
+</header>
+<section class="assistant-workspace" aria-labelledby="assistant-workspace-heading">
+  <h2 id="assistant-workspace-heading">Your workspace</h2>
+  <div class="partner-app-grid">
+    <a class="partner-app-card" href="{% url 'agent:index' %}">
+      <span class="partner-app-copy"><strong>Assistant tasks</strong><small>Search, compare and shop across connected platforms, with your approval.</small><span class="partner-app-state">Open <span aria-hidden="true">→</span></span></span>
+    </a>
+    <a class="partner-app-card" href="{% url 'agent:preferences' %}">
+      <span class="partner-app-copy"><strong>Preferences</strong><small>Brands, stores, spending cap and shopping memory.</small><span class="partner-app-state">Open <span aria-hidden="true">→</span></span></span>
+    </a>
+    <a class="partner-app-card" href="{% url 'budgets:index' %}">
+      <span class="partner-app-copy"><strong>Budgets</strong><small>Estimates saved from your conversations.</small><span class="partner-app-state">Open <span aria-hidden="true">→</span></span></span>
+    </a>
+    <a class="partner-app-card" href="{% url 'budgets:plans' %}">
+      <span class="partner-app-copy"><strong>Plans</strong><small>Project plans you have saved.</small><span class="partner-app-state">Open <span aria-hidden="true">→</span></span></span>
+    </a>
+    <a class="partner-app-card" href="{% url 'agentguard:index' %}">
+      <span class="partner-app-copy"><strong>Tasks</strong><small>Agent tasks, verification and payments.</small><span class="partner-app-state">Open <span aria-hidden="true">→</span></span></span>
+    </a>
+    <a class="partner-app-card" href="{% url 'shopping:search' %}">
+      <span class="partner-app-copy"><strong>Shopping</strong><small>Search products and review proposals.</small><span class="partner-app-state">Open <span aria-hidden="true">→</span></span></span>
+    </a>
+  </div>
+</section>
+{% if conversations or starred_conversations %}
+{% if starred_conversations %}
+<section class="conversation-group" aria-labelledby="starred-chats-heading">
+  <h2 class="conversation-group-heading" id="starred-chats-heading">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2.5 15 8.6 21.7 9.6 16.8 14.3 18 21 12 17.8 6 21 7.2 14.3 2.3 9.6 9 8.6 12 2.5"/></svg>
+    Starred
+  </h2>
+  <div class="conversation-list">
+  {% for conversation in starred_conversations %}
+  <div class="conversation-item-row">
+    <a class="conversation-item" href="{% url 'assistant:detail' conversation.id %}">
+      <span class="conversation-item-icon">
+      {% if conversation.intent == 'PURCHASE' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      {% elif conversation.intent == 'BUDGET' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      {% elif conversation.intent == 'COMPARE' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      {% elif conversation.intent == 'PROJECT_PLAN' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      {% else %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      {% endif %}
+      </span>
+      <span class="conversation-item-body">
+        <strong data-chat-title-text>{{ conversation.title }}</strong>
+        <span class="conversation-item-meta">
+          <span class="status">{{ conversation.get_intent_display }}</span>
+          <span>{{ conversation.updated_at|timesince }} ago</span>
+        </span>
+      </span>
+    </a>
+    {% url 'assistant:index' as index_url %}{% include "assistant/_chat_actions.html" with conversation=conversation next_url=index_url %}
+  </div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% if conversations %}
+<section class="conversation-group" aria-labelledby="recent-chats-heading">
+  <h2 class="conversation-group-heading" id="recent-chats-heading">Recent</h2>
+  <div class="conversation-list">
+  {% for conversation in conversations %}
+  <div class="conversation-item-row">
+    <a class="conversation-item" href="{% url 'assistant:detail' conversation.id %}">
+      <span class="conversation-item-icon">
+      {% if conversation.intent == 'PURCHASE' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      {% elif conversation.intent == 'BUDGET' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      {% elif conversation.intent == 'COMPARE' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      {% elif conversation.intent == 'PROJECT_PLAN' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      {% else %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      {% endif %}
+      </span>
+      <span class="conversation-item-body">
+        <strong data-chat-title-text>{{ conversation.title }}</strong>
+        <span class="conversation-item-meta">
+          <span class="status">{{ conversation.get_intent_display }}</span>
+          <span>{{ conversation.updated_at|timesince }} ago</span>
+        </span>
+      </span>
+    </a>
+    {% url 'assistant:index' as index_url %}{% include "assistant/_chat_actions.html" with conversation=conversation next_url=index_url %}
+  </div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% else %}
+<div class="suggestions">
+  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <h2>Start your first conversation</h2>
+  <p>Describe what you need and the assistant will help you plan, compare options, build a budget, or prepare a purchase.</p>
+  <div class="chip-group">
+    <a class="chip" href="{% url 'assistant:new' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Find a product
+    </a>
+    <a class="chip" href="{% url 'assistant:new' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Plan a budget
+    </a>
+    <a class="chip" href="{% url 'assistant:new' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Compare options
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

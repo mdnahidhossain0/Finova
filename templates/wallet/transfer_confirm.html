@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Confirm transfer · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'wallet:transfer_new' %}"><span aria-hidden="true">←</span> Edit transfer</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Final review</p>
+    <h1>Confirm transfer</h1>
+    <p class="muted">A transfer cannot be edited after posting. Your current password is required for every transfer.</p>
+  </div>
+</header>
+<section class="panel panel-narrow" aria-label="Transfer summary">
+  <dl class="review-list">
+    <div><dt>Recipient</dt><dd>{{ draft.recipient_name }}</dd></div>
+    <div><dt>Transfer key</dt><dd><code>{{ draft.recipient_key }}</code></dd></div>
+    <div><dt>Amount</dt><dd>{{ draft.amount }} {{ draft.currency }} {% include "partials/fx_estimate.html" with amount_minor=draft.amount_minor %}</dd></div>
+    <div><dt>Network</dt><dd>Finova ledger</dd></div>
+    <div><dt>Fee</dt><dd>0.00 {{ draft.currency }}</dd></div>
+    <div><dt>Daily limit</dt><dd>{{ transfer_limit.daily_limit }}</dd></div>
+    <div><dt>Sent today</dt><dd>{{ transfer_limit.sent }}</dd></div>
+    <div><dt>Remaining today</dt><dd>{{ transfer_limit.remaining }}</dd></div>
+  </dl>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit">Confirm and send</button>
+  </form>
+</section>
+{% include "partials/fx_attribution.html" %}
+{% endblock %}

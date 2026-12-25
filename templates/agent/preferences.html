@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Assistant preferences · Finova{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/agent.css' %}?v=20261125c">{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'agent:index' %}"><span aria-hidden="true">←</span> Assistant tasks</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">AI Assistant</p>
+    <h1>Preferences and shopping memory</h1>
+    <p class="muted">These settings shape every comparison and are kept across sessions and devices.</p>
+  </div>
+</header>
+
+<section class="panel panel-narrow" aria-labelledby="prefs-heading">
+  <h2 id="prefs-heading">Preferences</h2>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit">Save preferences</button>
+  </form>
+</section>
+
+<section class="panel panel-narrow" aria-labelledby="memory-heading">
+  <div class="section-heading">
+    <h2 id="memory-heading">Shopping memory</h2>
+    {% if memories %}<form method="post" action="{% url 'agent:forget' %}">{% csrf_token %}<button type="submit" class="button-secondary">Clear all</button></form>{% endif %}
+  </div>
+  {% if memories %}
+  <ul class="agent-memory">
+    {% for memory in memories %}
+    <li>
+      <span><span class="status">{{ memory.get_kind_display }}</span> {{ memory.summary }} <small class="muted">{{ memory.created_at|timesince }} ago</small></span>
+      <form method="post" action="{% url 'agent:forget' %}">{% csrf_token %}<input type="hidden" name="memory_id" value="{{ memory.id }}"><button type="submit" class="icon-button" aria-label="Forget: {{ memory.summary }}" title="Forget">×</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nothing remembered yet{% if not form.remember_history.value %}, and remembering is off{% endif %}.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My Budgets · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'assistant:index' %}"><span aria-hidden="true">←</span> Assistant</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Saved estimates</p>
+    <h1>My Budgets</h1>
+    <p class="muted">Ranges remain empty when reliable evidence is unavailable.</p>
+  </div>
+  <a class="button button-secondary" href="{% url 'budgets:plans' %}">Project plans</a>
+</header>
+<section class="panel" aria-label="Saved budget estimates">
+  {% if page %}
+  <ul class="item-list">
+    {% for estimate in page %}
+    <li>
+      <div class="item-main">
+        <a class="item-title" href="{% url 'budgets:detail' estimate.id %}">{{ estimate.title }}</a>
+        <span class="item-meta">{{ estimate.currency }} · Version {{ estimate.version }} · {{ estimate.created_at }}</span>
+      </div>
+      <span class="status">{{ estimate.get_confidence_display }} confidence</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% include "partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state"><p class="empty">No saved estimates yet. Start with the Assistant.</p><a class="button button-secondary" href="{% url 'assistant:new' %}">Open the Assistant</a></div>
+  {% endif %}
+</section>
+{% endblock %}

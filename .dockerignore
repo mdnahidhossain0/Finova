@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+!.env.example
+!.env.production.example
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+htmlcov
+staticfiles
+tmp
+backups
+media
+.ruff_cache
+frontend/node_modules
+static/web3

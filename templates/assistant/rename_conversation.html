@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Rename chat · Finova{% endblock %}
+{% block content %}
+<div class="destructive-confirmation">
+  <a class="back-link" href="{% url 'assistant:detail' conversation.id %}"><span aria-hidden="true">←</span> Back to chat</a>
+  <section class="panel">
+    <p class="eyebrow">Rename chat</p>
+    <h1>Rename “{{ conversation.title }}”</h1>
+    <form method="post" class="form-stack" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_title">{{ form.title.label }}</label>
+        <input id="id_title" name="title" type="text" maxlength="160" required autocomplete="off"
+               value="{{ form.title.value|default_if_none:'' }}"
+               {% if form.title.errors %}aria-invalid="true" aria-describedby="id_title_error"{% endif %} autofocus>
+        {% if form.title.errors %}<p class="field-error" id="id_title_error">{{ form.title.errors|join:" " }}</p>{% endif %}
+      </div>
+      <div class="confirmation-actions">
+        <button type="submit">Save name</button>
+        <a class="button button-secondary" href="{% url 'assistant:detail' conversation.id %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

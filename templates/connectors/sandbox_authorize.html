@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Authorize Finova · {{ spec.name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/agent.css' %}?v=20261125c">{% endblock %}
+{% block content %}
+<section class="panel panel-narrow consent-card" aria-labelledby="consent-heading">
+  <p class="eyebrow">Sandbox sign-in · {{ spec.name }}</p>
+  <h1 id="consent-heading">Allow Finova to use your {{ spec.name }} account?</h1>
+  <p class="notice info">This is a simulated store for testing. No real account, card or delivery is involved, and nothing is ever charged.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% for key, value in params.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <fieldset class="consent-scopes">
+      <legend>Finova will be able to:</legend>
+      {% for capability in requested %}
+      <label class="check"><input type="checkbox" name="scopes" value="{{ capability.code }}" checked> <span>{{ capability.label }}{% if capability.sensitive %} <small class="muted">(each time, only after you approve it in Finova)</small>{% endif %}</span></label>
+      {% endfor %}
+    </fieldset>
+    <input type="hidden" name="decision" value="allow">
+    <button type="submit">Allow</button>
+  </form>
+  <form method="post" class="consent-deny">
+    {% csrf_token %}
+    {% for key, value in params.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <input type="hidden" name="decision" value="deny">
+    <button type="submit" class="button-secondary">Deny</button>
+  </form>
+</section>
+{% endblock %}

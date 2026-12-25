@@ -1,0 +1,15 @@
+{% comment %}One form field: label, control, help text and errors. Pass field=<bound field>.{% endcomment %}
+{% if field.is_hidden %}{{ field }}{{ field.errors }}{% elif field.widget_type == "checkbox" %}
+<div class="field field-check{% if field.errors %} has-error{% endif %}">
+  <label class="check" for="{{ field.id_for_label }}">{{ field }} <span>{{ field.label }}</span></label>
+  {% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+  {{ field.errors }}
+</div>
+{% else %}
+<div class="field{% if field.errors %} has-error{% endif %}">
+  <div class="field-label"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{% if not field.field.required %}<span class="field-optional">Optional</span>{% endif %}</div>
+  {{ field }}
+  {% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+  {{ field.errors }}
+</div>
+{% endif %}

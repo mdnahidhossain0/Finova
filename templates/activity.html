@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Activity · Finova{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Audit trail</p>
+    <h1>Your activity</h1>
+    <p class="muted">Sensitive decisions and outcomes for actions you initiated.</p>
+  </div>
+</header>
+<section class="panel" aria-label="Activity entries">
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Time</th><th>Action</th><th>Outcome</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for event in page %}
+        <tr>
+          <td data-label="Time">{{ event.created_at }}</td>
+          <td data-label="Action">{{ event.action|code_label }}</td>
+          <td data-label="Outcome"><span class="status status-{{ event.outcome|lower }}">{{ event.outcome|code_label }}</span></td>
+          <td data-label="Reason">{% if event.reason_code %}{{ event.reason_code|code_label }}{% else %}None{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty">No audit activity yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</section>
+{% endblock %}

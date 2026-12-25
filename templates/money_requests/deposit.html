@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Deposit USDT · Finova{% endblock %}
+{% block content %}
+<div class="send-shell">
+  <a class="back-link" href="{% url 'money_requests:receive' %}"><span aria-hidden="true">←</span> Receive options</a>
+  <header class="send-header">
+    <p class="eyebrow">On-chain deposit</p>
+    <h1>Deposit USDT</h1>
+    <p>USDT deposits use TON or Polygon. The sending wallet must use the same network as your deposit address.</p>
+  </header>
+
+  {% if not custody_enabled %}
+  <section class="notice warning deposit-warning">
+    <strong>Deposit addresses are not active yet.</strong>
+    Do not send funds to Finova from an external wallet. No address or QR code is shown until a custody provider is connected.
+  </section>
+  {% endif %}
+
+  <div class="network-grid deposit-network-grid">
+    {% for row in networks %}
+    <article class="panel network-detail">
+      <header>
+        <h2>{{ row.info.name }}</h2>
+        {% if row.address %}<span class="status status-ready">Address ready</span>{% elif not row.ready %}<span class="status status-pending">Address pending custody setup</span>{% endif %}
+      </header>
+      <dl class="network-facts">
+        <div><dt>Asset</dt><dd>{{ row.info.token_standard }}</dd></div>
+        <div><dt>Address format</dt><dd>{{ row.info.address_format }}</dd></div>
+        <div><dt>Estimated network fee</dt><dd>{{ row.info.fee_estimate }}</dd></div>
+        <div><dt>USDT contract</dt><dd><code>{{ row.info.token_contract }}</code></dd></div>
+        {% if row.address %}
+        <div><dt>Your deposit address</dt><dd><code>{{ row.address.address }}</code></dd></div>
+        {% if row.address.tag %}<div><dt>Required memo</dt><dd><code>{{ row.address.tag }}</code></dd></div>{% endif %}
+        {% endif %}
+      </dl>
+      {% if row.address %}
+      <button class="copy-button button-secondary" type="button" data-copy="{{ row.address.address }}">Copy address</button>
+      {% elif row.ready %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="network" value="{{ row.info.code }}"><button type="submit">Show {{ row.info.name }} address</button></form>
+      {% endif %}
+      <p class="network-warning">{{ row.info.wrong_network_warning }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="muted network-footnote">{% if custody_enabled %}Deposits below {{ minimum_deposit }} USDT are not credited. {% endif %}Fee estimates are per transfer, checked {{ fees_checked }}, and change with network conditions.</p>
+
+  {% if deposits %}
+  <section class="panel custody-history" aria-labelledby="deposits-heading">
+    <h2 id="deposits-heading">Recent deposits</h2>
+    <dl class="review-list">
+      {% for item in deposits %}
+      <div><dt>{{ item.amount|floatformat:2 }} USDT on {{ item.get_network_display }}</dt><dd><span class="status status-{{ item.status|lower }}">{{ item.get_status_display }}</span></dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

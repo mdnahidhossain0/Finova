@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}{{ task.title }} · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'agentguard:index' %}"><span aria-hidden="true">←</span> All tasks</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">AgentGuard task</p>
+    <h1>{{ task.title }}</h1>
+    <p class="page-meta"><span class="status status-{{ task.status|lower }}">{{ task.get_status_display }}</span> <span>Deadline {{ task.deadline }}</span></p>
+  </div>
+</header>
+<div class="content-grid">
+  <section class="panel" aria-labelledby="authority-heading">
+    <h2 id="authority-heading">Authority envelope</h2>
+    <dl class="review-list">
+      <div><dt>Owner</dt><dd>{{ task.owner.public_name }}<small><code>{{ task.owner.transfer_key }}</code></small></dd></div>
+      <div><dt>Worker</dt><dd>{{ task.worker.public_name }}<small><code>{{ task.worker.transfer_key }}</code></small></dd></div>
+      <div><dt>Budget</dt><dd>{{ policy.max_spend_minor|minor_amount }} {{ policy.currency }}</dd></div>
+      <div><dt>Tools</dt><dd>{{ policy.allowed_tools|join:", " }}</dd></div>
+      <div><dt>Actions</dt><dd>{{ policy.allowed_actions|join:", " }}</dd></div>
+    </dl>
+    <h3>Required criteria</h3>
+    <ul class="check-items">{% for criterion in task.criteria.all %}<li>{{ criterion.description }}</li>{% endfor %}</ul>
+  </section>
+  <section class="panel" aria-labelledby="payment-heading">
+    <h2 id="payment-heading">Conditional payment</h2>
+    {% if task.payment %}
+    <dl class="review-list">
+      <div><dt>Amount</dt><dd>{{ task.payment.amount_minor|minor_amount }} {{ task.payment.currency }}</dd></div>
+      <div><dt>Status</dt><dd><span class="status status-{{ task.payment.status|lower }}">{{ task.payment.get_status_display }}</span></dd></div>
+    </dl>
+    {% if user == task.owner and task.payment.status == 'FUNDED' %}
+    <form method="post" action="{% url 'agentguard:release' task.id %}" class="form-stack">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" with form=step_up_form %}
+      <button type="submit">Release verified payment</button>
+    </form>
+    {% endif %}
+    {% if task.payment.status == 'FUNDED' %}
+    <div class="panel-section">
+      <h3>Report a problem</h3>
+      <form method="post" action="{% url 'agentguard:dispute' task.id %}" class="form-stack">
+        {% csrf_token %}
+        {% include "partials/form_fields.html" with form=dispute_form %}
+        <button class="button-danger-outline" type="submit">Open dispute</button>
+      </form>
+    </div>
+    {% endif %}
+    {% elif user == task.owner %}
+    <form method="post" action="{% url 'agentguard:fund' task.id %}" class="form-stack">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" with form=funding_form %}
+      {% include "partials/form_fields.html" with form=step_up_form %}
+      <button type="submit">Reserve funds</button>
+    </form>
+    {% else %}
+    <p class="empty">No payment has been funded.</p>
+    {% endif %}
+  </section>
+</div>
+<div class="content-grid">
+  <section class="panel" aria-labelledby="artifacts-heading">
+    <h2 id="artifacts-heading">Artifacts</h2>
+    {% if task.artifacts.all %}
+    <ul class="item-list">
+      {% for artifact in task.artifacts.all %}
+      <li><div class="item-main"><strong>{{ artifact.original_name|default:"Text submission" }}</strong><span class="item-meta">SHA-256 <code>{{ artifact.sha256 }}</code></span><span class="item-meta">{{ artifact.created_at }}</span></div></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No artifacts submitted.</p>
+    {% endif %}
+    {% if user == task.worker %}
+    <div class="panel-section">
+      <h3>Submit work</h3>
+      <form method="post" enctype="multipart/form-data" action="{% url 'agentguard:submit' task.id %}" class="form-stack">
+        {% csrf_token %}
+        {% include "partials/form_fields.html" with form=artifact_form %}
+        <button type="submit">Submit artifact</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+  <section class="panel" aria-labelledby="verification-heading">
+    <h2 id="verification-heading">Independent verification</h2>
+    {% if task.verification_runs.all %}
+    <ul class="item-list">
+      {% for run in task.verification_runs.all %}
+      <li><div class="item-main"><span class="item-meta">{{ run.created_at }}</span>{% if run.evidence.notes %}<span>{{ run.evidence.notes }}</span>{% endif %}</div><span class="status status-{{ run.verdict|lower }}">{{ run.get_verdict_display }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No verification result.</p>
+    {% endif %}
+    {% if user == task.owner and task.artifacts.exists %}
+    <div class="panel-section">
+      <h3>Record a result</h3>
+      <form method="post" action="{% url 'agentguard:verify' task.id %}" class="form-stack">
+        {% csrf_token %}
+        {% include "partials/form_fields.html" with form=verification_form %}
+        <button type="submit">Record verification</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+</div>
+<section class="panel" aria-labelledby="policy-heading">
+  <h2 id="policy-heading">Policy decisions</h2>
+  {% if task.intents.all %}
+  <ul class="item-list">
+    {% for intent in task.intents.all %}
+    <li><div class="item-main"><span><strong>{{ intent.action_type }}</strong> via {{ intent.tool }}</span>{% if intent.reason_code %}<span class="item-meta">{{ intent.reason_code|code_label }}</span>{% endif %}</div><span class="status status-{{ intent.status|lower }}">{{ intent.get_status_display }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No actions proposed.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Transfer · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Wallet overview</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Transfer</p>
+    <h1>{{ transfer.amount_minor|minor_amount }} {{ transfer.currency }}</h1>
+    <p><span class="status status-{{ transfer.status|lower }}">{{ transfer.get_status_display }}</span></p>
+  </div>
+</header>
+<section class="panel panel-narrow" aria-label="Transfer details">
+  <dl class="review-list">
+    <div><dt>Sender</dt><dd>{{ transfer.sender.public_name }}<small><code>{{ transfer.sender.transfer_key }}</code></small></dd></div>
+    <div><dt>Recipient</dt><dd>{{ transfer.recipient.public_name }}<small><code>{{ transfer.recipient.transfer_key }}</code></small></dd></div>
+    <div><dt>Posted</dt><dd>{{ transfer.created_at }}</dd></div>
+  </dl>
+</section>
+{% endblock %}

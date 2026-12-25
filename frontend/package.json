@@ -1,0 +1,36 @@
+{
+  "name": "agentwallet-web3",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Non-custodial Web3 wallet front end for Finova. Keys never leave the browser.",
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify:tokens": "node scripts/verify-tokens.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@reown/walletkit": "1.6.0",
+    "@scure/bip39": "1.6.0",
+    "@walletconnect/core": "2.26.0",
+    "@walletconnect/utils": "2.26.0",
+    "jsqr": "1.4.0",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "viem": "2.58.0"
+  },
+  "devDependencies": {
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "fake-indexeddb": "6.2.8",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "4.1.12"
+  }
+}

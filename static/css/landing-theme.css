@@ -1,0 +1,209 @@
+/* Landing page palette and typography. */
+body:has(.landing-page) {
+  color-scheme: dark;
+  --bg: #0b100e;
+  --surface: rgba(22, 33, 27, .9);
+  --surface-2: rgba(32, 46, 36, .8);
+  --text: #ffffff;
+  --muted: #b7c2b9;
+  --accent: #bbef65;
+  --accent-strong: #d5ff99;
+  --button-text: #16210c;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body:has(.landing-page) .site-header {
+  background: rgba(11, 16, 14, .92);
+  border-bottom-color: rgba(255,255,255,.1);
+  color: var(--text);
+}
+
+body:has(.landing-page) .site-header .brand,
+body:has(.landing-page) .site-header .account-pill {
+  color: var(--text);
+}
+
+body:has(.landing-page) .site-header nav > a:not(.account-pill) {
+  color: var(--muted);
+}
+
+body:has(.landing-page) .site-header nav > a[href*="login"],
+body:has(.landing-page) .site-header nav > a[href*="register"] {
+  background: rgba(255,255,255,.035);
+  color: var(--text);
+  border-color: rgba(255,255,255,.18);
+  box-shadow: none;
+}
+
+body:has(.landing-page) .site-header nav > a[href*="login"]:hover,
+body:has(.landing-page) .site-header nav > a[href*="register"]:hover {
+  background: rgba(255,255,255,.1);
+  color: var(--text);
+}
+
+.landing-page {
+  background:
+    radial-gradient(ellipse at 78% 30%, rgba(104, 151, 62, .16), transparent 34rem),
+    radial-gradient(ellipse at 12% 95%, rgba(255,255,255,.025), transparent 30rem),
+    linear-gradient(115deg, #0b100e, #16231b 58%, #0b100e);
+  color: var(--text);
+}
+
+.landing-page::before {
+  background-image:
+    radial-gradient(1px 1px at 8% 17%, rgba(255,255,255,.8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 17% 72%, rgba(187,239,101,.8) 98%, transparent),
+    radial-gradient(1px 1px at 29% 23%, rgba(255,255,255,.55) 98%, transparent),
+    radial-gradient(1px 1px at 43% 66%, rgba(255,255,255,.65) 98%, transparent),
+    radial-gradient(1px 1px at 57% 12%, rgba(255,255,255,.6) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 73% 74%, rgba(255,255,255,.55) 98%, transparent),
+    radial-gradient(1px 1px at 87% 38%, rgba(255,255,255,.75) 98%, transparent),
+    radial-gradient(1px 1px at 94% 84%, rgba(187,239,101,.8) 98%, transparent);
+}
+
+.landing-hero::before {
+  background: radial-gradient(circle, rgba(187,239,101,.18), rgba(255,255,255,.035) 44%, transparent 70%);
+}
+
+.landing-copy .eyebrow {
+  background: rgba(27, 40, 29, .8);
+  border-color: rgba(187,239,101,.3);
+  color: #d5ff99;
+}
+
+.landing-eyebrow-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 .25rem rgba(187,239,101,.12), 0 0 16px rgba(187,239,101,.45);
+}
+
+.landing-copy h1 {
+  color: var(--text);
+  letter-spacing: -.06em;
+}
+
+.landing-copy h1 span {
+  background: linear-gradient(100deg, #e4ffc2, #bbef65);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.landing-lede {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.landing-primary {
+  background: linear-gradient(110deg, #d6ff95, #bbef65);
+  color: var(--button-text);
+  box-shadow: 0 8px 24px rgba(154,206,70,.22), inset 0 1px 0 rgba(255,255,255,.45);
+}
+
+.landing-primary:hover {
+  background: linear-gradient(110deg, #e4ffb7, #c9f77d);
+  color: var(--button-text);
+  box-shadow: 0 12px 30px rgba(154,206,70,.3);
+}
+
+.landing-points,
+.landing-secondary {
+  color: var(--muted);
+}
+
+.landing-secondary span,
+.preview-activity-head small,
+.preview-note > span:first-child,
+.preview-change i,
+.preview-activity b:first-letter {
+  color: var(--accent);
+}
+
+.landing-points i,
+.preview-icon-in {
+  background: rgba(187,239,101,.1);
+  border-color: rgba(187,239,101,.2);
+  color: var(--accent);
+}
+
+.preview-glow {
+  background: radial-gradient(ellipse, rgba(187,239,101,.17), rgba(255,255,255,.035) 48%, transparent 72%);
+}
+
+.robot-halo {
+  background: radial-gradient(circle, rgba(187,239,101,.24), rgba(255,255,255,.04) 46%, transparent 68%);
+}
+
+.robot-halo::before {
+  background: conic-gradient(from 0deg, transparent 0 62%, rgba(255,255,255,.55) 76%, rgba(187,239,101,.8) 84%, transparent 92%);
+}
+
+.preview-window {
+  background: linear-gradient(145deg, rgba(28,42,32,.94), rgba(11,16,14,.88));
+  border-color: rgba(203,232,184,.18);
+}
+
+.preview-note {
+  background: rgba(23,35,26,.88);
+  border-color: rgba(203,232,184,.16);
+}
+
+.preview-avatar,
+.preview-actions i,
+.preview-icon-out {
+  background: rgba(187,239,101,.1);
+  color: var(--accent);
+}
+
+.preview-actions > span {
+  background: rgba(255,255,255,.045);
+  border-color: rgba(203,232,184,.12);
+}
+
+.preview-brand,
+.preview-greeting > strong,
+.preview-activity-head,
+.preview-activity strong,
+.preview-activity b,
+.preview-note strong,
+.landing-bottom strong {
+  color: var(--text);
+}
+
+.preview-greeting > small,
+.preview-greeting > strong span,
+.preview-change,
+.preview-actions > span,
+.preview-activity small,
+.preview-note small,
+.landing-bottom small,
+.landing-bottom > span {
+  color: var(--muted);
+}
+
+/* Static decorative highlights behind the robot. */
+.landing-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.landing-sparkles span {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 6px rgba(187,239,101,.8));
+}
+
+.landing-sparkles span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #e1ffaf;
+  clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+}
+
+.landing-sparkles span:nth-child(1) { --size: 1.15rem; top: 18%; left: 20%; }
+.landing-sparkles span:nth-child(2) { --size: .7rem; top: 31%; right: 12%; }
+.landing-sparkles span:nth-child(3) { --size: .55rem; top: 61%; left: 12%; }
+.landing-sparkles span:nth-child(4) { --size: .8rem; top: 12%; left: 43%; }

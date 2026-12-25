@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Connections · Finova{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/agent.css' %}?v=20261125c">{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'assistant:index' %}"><span aria-hidden="true">←</span> Assistant</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Connections</p>
+    <h1>Connect platforms</h1>
+    <p class="muted">Sign in to stores, travel, food and Google so the assistant can search and compare for you. You choose what each connection may do, and carts, orders and bookings always wait for your approval.</p>
+  </div>
+  <div class="quick-actions">
+    <a class="button button-secondary" href="{% url 'agent:cart' %}">Carts</a>
+    <a class="button" href="{% url 'agent:index' %}">Assistant tasks</a>
+  </div>
+</header>
+
+<section class="connector-grid" aria-label="Platforms">
+  {% for card in provider_cards %}
+  {% with spec=card.spec connection=card.connection %}
+  <article class="panel connector-card{% if connection %} is-connected{% endif %}">
+    <div class="connector-card-top">
+      <span class="partner-app-icon" aria-hidden="true">{{ spec.name|first|upper }}</span>
+      <div class="connector-card-title">
+        <h2>{{ spec.name }}</h2>
+        <p class="muted">{{ spec.category_label }}{% if spec.sandbox %} · Sandbox{% endif %}</p>
+      </div>
+      {% if connection %}
+      <span class="status {% if connection.status == 'ACTIVE' %}status-ready{% else %}status-failed{% endif %}">{{ connection.get_status_display }}</span>
+      {% elif not card.enabled %}
+      <span class="status">Not configured</span>
+      {% endif %}
+    </div>
+    <p class="connector-desc">{{ spec.description }}</p>
+    {% if connection %}
+    <p class="muted connector-meta">{% if connection.account_label %}{{ connection.account_label }} · {% endif %}{{ connection.granted_capabilities|length }} of {{ spec.capabilities|length }} permissions on</p>
+    <div class="connector-actions">
+      <a class="button button-secondary" href="{% url 'connectors:detail' connection.id %}">Permissions</a>
+      {% if connection.status != 'ACTIVE' and card.enabled %}<a class="button" href="{% url 'connectors:connect' spec.slug %}">Reconnect</a>{% endif %}
+    </div>
+    {% elif card.enabled %}
+    <div class="connector-actions"><a class="button" href="{% url 'connectors:connect' spec.slug %}">Connect</a></div>
+    {% else %}
+    <p class="muted connector-meta">An administrator needs to add this platform's OAuth client ID and secret before it can be connected.</p>
+    {% endif %}
+  </article>
+  {% endwith %}
+  {% endfor %}
+</section>
+
+{% if partner_apps %}
+<div class="section-heading"><h2>Partner catalogs</h2><span class="muted">Approved by Finova</span></div>
+<section class="partner-app-grid" aria-label="Partner catalogs">
+  {% for partner_app in partner_apps %}
+  <a class="partner-app-card" href="{% url 'assistant:app_detail' partner_app.slug %}">
+    <span class="partner-app-icon" aria-hidden="true">{{ partner_app.name|first|upper }}</span>
+    <span class="partner-app-copy">
+      <span class="partner-app-heading"><strong>{{ partner_app.name }}</strong><span class="status">{{ partner_app.category|default:"Partner" }}</span></span>
+      <small>{{ partner_app.description }}</small>
+      <span class="partner-app-state">{% if partner_app.purchase_enabled %}Purchases available{% else %}Catalog connected{% endif %} <span aria-hidden="true">→</span></span>
+    </span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="privacy-note" aria-label="Connection safety">
+  <span class="privacy-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.6 2.9 8.4 7 10 4.1-1.6 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+  <span><strong>Your sign-ins stay protected</strong><small>Finova never sees your platform passwords. Access tokens are encrypted at rest, used only for the permissions you turn on, and deleted when you disconnect. The assistant never moves USDT or Web3 funds.</small></span>
+</section>
+{% endblock %}

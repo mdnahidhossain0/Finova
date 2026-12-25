@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Money request · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Wallet overview</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Money request</p>
+    <h1>{{ item.amount_minor|minor_amount }} {{ item.currency }}</h1>
+    {% include "partials/fx_estimate.html" with amount_minor=item.amount_minor %}
+    <p><span class="status status-{{ item.status|lower }}">{{ item.get_status_display }}</span></p>
+  </div>
+</header>
+<section class="panel panel-narrow" aria-label="Request details">
+  <dl class="review-list">
+    <div><dt>Requester</dt><dd>{{ item.requester.public_name }}<small><code>{{ item.requester.transfer_key }}</code></small></dd></div>
+    <div><dt>Payer</dt><dd>{{ item.payer.public_name }}<small><code>{{ item.payer.transfer_key }}</code></small></dd></div>
+    <div><dt>Note</dt><dd>{{ item.note|default:"No note" }}</dd></div>
+    <div><dt>Expires</dt><dd>{{ item.expires_at }}</dd></div>
+  </dl>
+  {% if item.status == 'PENDING' %}
+  <div class="form-stack decision-actions">
+    {% if user == item.payer %}
+    <form method="post" action="{% url 'money_requests:respond' item.id 'accept' %}" class="form-stack">
+      {% csrf_token %}
+      <div class="field">
+        <div class="field-label"><label for="request-password">Current password</label></div>
+        <input id="request-password" type="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit">Accept and pay</button>
+    </form>
+    <form method="post" action="{% url 'money_requests:respond' item.id 'decline' %}">{% csrf_token %}<button class="button-secondary" type="submit">Decline</button></form>
+    {% endif %}
+    {% if user == item.requester %}
+    <form method="post" action="{% url 'money_requests:cancel' item.id %}">{% csrf_token %}<button class="button-danger-outline" type="submit">Cancel request</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% include "partials/fx_attribution.html" %}
+{% endblock %}

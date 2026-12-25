@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Delete account · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'accounts:settings' %}"><span aria-hidden="true">←</span> Settings</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Account</p>
+    <h1>Delete account access</h1>
+    <p class="muted">Optional profile data is removed. Ledger, payment, policy, and audit records are retained under a pseudonymous identity to preserve integrity.</p>
+  </div>
+</header>
+<section class="panel panel-narrow">
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <div class="form-actions">
+      <button class="button-danger" type="submit">Delete account access</button>
+      <a class="button button-secondary" href="{% url 'accounts:settings' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

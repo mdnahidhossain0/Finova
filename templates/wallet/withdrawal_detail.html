@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}USDT withdrawal · Finova{% endblock %}
+{% block content %}
+<div class="send-shell">
+  <a class="back-link" href="{% url 'wallet:external_transfer' %}"><span aria-hidden="true">←</span> External transfers</a>
+  <header class="send-header">
+    <p class="eyebrow">USDT withdrawal</p>
+    <h1>{{ withdrawal.amount_minor|minor_amount }} USDT</h1>
+    <p><span class="status status-{{ withdrawal.status|lower }}">{{ withdrawal.get_status_display }}</span></p>
+  </header>
+  <section class="panel panel-narrow">
+    <dl class="review-list">
+      <div><dt>Network</dt><dd>{{ network.name }}</dd></div>
+      <div><dt>Asset</dt><dd>{{ network.token_standard }}</dd></div>
+      <div><dt>Recipient</dt><dd><code>{{ withdrawal.destination }}</code></dd></div>
+      <div><dt>Finova fee</dt><dd>{{ withdrawal.fee_minor|minor_amount }} USDT</dd></div>
+      <div><dt>Total</dt><dd>{{ withdrawal.total_minor|minor_amount }} USDT</dd></div>
+      {% if withdrawal.tx_hash %}<div><dt>Transaction</dt><dd><code>{{ withdrawal.tx_hash }}</code></dd></div>{% endif %}
+      <div><dt>Requested</dt><dd>{{ withdrawal.created_at }}</dd></div>
+    </dl>
+    {% if withdrawal.status == "PENDING" or withdrawal.status == "SUBMITTED" %}<p class="muted">Your funds stay reserved until this transfer finishes.</p>{% endif %}
+    {% if withdrawal.status == "REVIEW" %}<p class="network-warning">This withdrawal needs a manual review. Your funds stay reserved until it is resolved.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

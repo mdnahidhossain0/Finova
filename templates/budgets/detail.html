@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}{{ estimate.title }} · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'budgets:index' %}"><span aria-hidden="true">←</span> My Budgets</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Budget estimate · version {{ estimate.version }}</p>
+    <h1>{{ estimate.title }}</h1>
+    <p class="muted">{{ estimate.scope_summary }}</p>
+  </div>
+  <span class="status">{{ estimate.get_confidence_display }} confidence</span>
+</header>
+<section class="panel">
+  <div class="panel-section">
+    <h2>Range</h2>
+    <dl class="stat-grid">
+      <div class="stat"><dt>Low</dt><dd>{% if estimate.low_estimate_minor is None %}Unknown{% else %}{{ estimate.low_estimate_minor|minor_amount }} {{ estimate.currency }} {% include "partials/fx_estimate.html" with amount_minor=estimate.low_estimate_minor %}{% endif %}</dd></div>
+      <div class="stat"><dt>Typical</dt><dd>{% if estimate.typical_estimate_minor is None %}Unknown{% else %}{{ estimate.typical_estimate_minor|minor_amount }} {{ estimate.currency }} {% include "partials/fx_estimate.html" with amount_minor=estimate.typical_estimate_minor %}{% endif %}</dd></div>
+      <div class="stat"><dt>High</dt><dd>{% if estimate.high_estimate_minor is None %}Unknown{% else %}{{ estimate.high_estimate_minor|minor_amount }} {{ estimate.currency }} {% include "partials/fx_estimate.html" with amount_minor=estimate.high_estimate_minor %}{% endif %}</dd></div>
+    </dl>
+  </div>
+  <div class="panel-section">
+    <h2>Line items</h2>
+    {% if estimate.line_items %}<ul class="bullet-list">{% for item in estimate.line_items %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="empty">No evidence-backed line items yet.</p>{% endif %}
+  </div>
+  <div class="panel-section">
+    <h2>Assumptions</h2>
+    {% if estimate.assumptions %}<ul class="bullet-list">{% for item in estimate.assumptions %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="empty">None recorded.</p>{% endif %}
+  </div>
+  <div class="panel-section">
+    <h2>Exclusions</h2>
+    {% if estimate.exclusions %}<ul class="bullet-list">{% for item in estimate.exclusions %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="empty">None recorded.</p>{% endif %}
+  </div>
+</section>
+{% include "partials/fx_attribution.html" %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}AI providers · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'operations:index' %}"><span aria-hidden="true">←</span> Operations</a>
+<header class="page-header">
+  <div><p class="eyebrow">Superadmin</p><h1>AI providers</h1><p class="muted">Credentials are encrypted and write-only. Core workflows retain deterministic fallback behavior.</p></div>
+</header>
+<div class="content-grid">
+  <section class="panel" aria-labelledby="configured-heading">
+    <h2 id="configured-heading">Configured</h2>
+    {% if providers %}
+    <ul class="item-list">
+      {% for item in providers %}
+      <li><div class="item-main"><strong>{{ item.name }}</strong><span class="item-meta">{{ item.provider }} · {{ item.model_name }}</span></div><span class="status {% if item.enabled %}status-ready{% endif %}">{% if item.enabled %}Enabled{% else %}Disabled{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No providers configured.</p>
+    {% endif %}
+  </section>
+  <section class="panel" aria-labelledby="add-provider-heading">
+    <h2 id="add-provider-heading">Add or replace</h2>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button type="submit">Save encrypted configuration</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

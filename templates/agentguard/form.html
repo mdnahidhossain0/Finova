@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Create task · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'agentguard:index' %}"><span aria-hidden="true">←</span> All tasks</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">AgentGuard</p>
+    <h1>Create controlled task</h1>
+    <p class="muted">Assign work using a transfer key. Policy and acceptance criteria are recorded before execution.</p>
+  </div>
+</header>
+<section class="panel panel-narrow" aria-label="Task details">
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit">Create task and policy</button>
+  </form>
+</section>
+{% endblock %}

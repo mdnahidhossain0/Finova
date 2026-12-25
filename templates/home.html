@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Finova — Your Money. Your Rules. Your AI.{% endblock %}
+{% block theme_color %}<meta name="theme-color" content="#0b100e">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/landing-theme.css' %}?v=6">{% endblock %}
+
+{% block content %}
+
+<script type="module"
+src="https://unpkg.com/@splinetool/viewer@2.0.126/build/spline-viewer.js">
+</script>
+
+<div class="landing-page">
+
+  <section class="landing-hero">
+
+    <!-- LEFT CONTENT -->
+    <div class="landing-copy">
+
+      <p class="eyebrow">
+        <span class="landing-eyebrow-dot"></span>
+        Finova
+      </p>
+
+      <h1>
+        Your Money. Your Rules. <span>Your AI.</span>
+      </h1>
+
+      <p class="landing-lede">
+        Your AI-powered space to shop smarter, plan budgets, and manage USDT.
+      </p>
+
+      <div class="landing-actions">
+
+        <a class="button landing-primary"
+           href="{% url 'accounts:register' %}">
+          Get started <span>↗</span>
+        </a>
+
+        <a class="landing-secondary"
+           href="{% url 'accounts:login' %}">
+          Sign in <span>→</span>
+        </a>
+
+      </div>
+
+      <div class="landing-points">
+        <span><i>✓</i> AI shopping</span>
+        <span><i>✓</i> USDT wallet</span>
+      </div>
+
+    </div>
+
+
+    <!-- RIGHT CONTENT -->
+    <div class="landing-preview">
+
+      <div class="preview-glow"></div>
+      <div class="landing-sparkles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <!-- SPLINE ROBOT
+           The stage is the robot's hero area. landing.js frames the robot so
+           it sits centred in .robot-frame; the canvas extends below the frame
+           (--robot-bleed) and the clipped strip carries the runtime's
+           in-canvas "Built with Spline" badge. -->
+      <div class="robot-stage" aria-hidden="true">
+        <div class="robot-halo"></div>
+        
+        <div class="robot-float">
+          <div class="robot-frame">
+            <spline-viewer
+              class="landing-robot"
+              url="https://prod.spline.design/9Ydt1lKk8TOLDSHR/scene.splinecode"
+              events-target="global"
+              loading-anim-type="none">
+            </spline-viewer>
+          </div>
+        </div>
+      </div>
+
+      <!-- WALLET CARD -->
+      <div class="preview-window">
+
+        <div class="preview-topbar">
+          <span class="preview-brand">
+            <img
+              src="{% static 'images/finova-mark.png' %}"
+              alt=""
+              width="24"
+              height="24">
+            Finova
+          </span>
+
+          <span class="preview-avatar">A</span>
+        </div>
+
+        <div class="preview-greeting">
+          <small>YOUR TOTAL BALANCE</small>
+          <strong>$2,840<span>.50</span></strong>
+          <span class="preview-change">
+            <i>↗</i> Your accounts at a glance
+          </span>
+        </div>
+
+        <div class="preview-actions">
+          <span><i>↑</i> Send</span>
+          <span><i>↓</i> Receive</span>
+          <span><i>↗</i> Activity</span>
+        </div>
+
+        <div class="preview-activity-head">
+          <strong>Recent activity</strong>
+          <small>View all</small>
+        </div>
+
+        <div class="preview-activity">
+          <span class="preview-activity-icon preview-icon-in">↓</span>
+          <span>
+            <strong>Received money</strong>
+            <small>Today · 10:42 AM</small>
+          </span>
+          <b>+$120.00</b>
+        </div>
+
+        <div class="preview-activity">
+          <span class="preview-activity-icon preview-icon-out">↑</span>
+          <span>
+            <strong>Sent to Alex</strong>
+            <small>Yesterday · 4:18 PM</small>
+          </span>
+          <b>−$48.00</b>
+        </div>
+
+      </div>
+
+      <!-- FLOATING NOTE -->
+      <div class="preview-note">
+        <span>✦</span>
+        <span>
+          <strong>Smart controls</strong>
+          <small>Spending policies</small>
+        </span>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- FEATURES -->
+  <section class="landing-bottom">
+
+    <span>BUILT AROUND WHAT MATTERS</span>
+
+    <div>
+      <strong>One wallet</strong>
+      <small>See your balances together</small>
+    </div>
+
+    <div>
+      <strong>Simple controls</strong>
+      <small>Make each action intentional</small>
+    </div>
+
+    <div>
+      <strong>More context</strong>
+      <small>Understand your activity</small>
+    </div>
+
+  </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script
+  src="{% static 'js/landing.js' %}?v=20261117-2"
+  defer>
+</script>
+{% endblock %}

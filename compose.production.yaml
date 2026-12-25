@@ -1,0 +1,49 @@
+# Standalone production application services. PostgreSQL, Redis, TLS and SMTP
+# are provided through .env.production; no development bind mounts or bootstrap admin.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    env_file: .env.production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    command: sh -c "python manage.py collectstatic --noinput && gunicorn config.wsgi:application --config config/gunicorn.py"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - private_media:/app/media
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 40s
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "runtime_health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    env_file: .env.production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    command: celery -A config worker --loglevel=WARNING --concurrency=2
+    volumes:
+      - private_media:/app/media
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 160s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+volumes:
+  private_media:

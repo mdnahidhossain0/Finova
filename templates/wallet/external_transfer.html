@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}External USDT transfer · Finova{% endblock %}
+{% block content %}
+<div class="send-shell">
+  <a class="back-link" href="{% url 'wallet:send' %}"><span aria-hidden="true">←</span> Send options</a>
+  <header class="send-header">
+    <p class="eyebrow">External transfer</p>
+    <h1>Send USDT on-chain</h1>
+    <p>Choose TON or Polygon, then check the recipient address before sending.</p>
+  </header>
+
+  {% if not ready_networks %}
+  <section class="notice warning">
+    <strong>External sending is not active yet.</strong>
+    You can check an address here, but no funds leave your wallet until a custody provider is connected.
+  </section>
+  {% endif %}
+
+  {% if assessment %}
+  <section class="panel assessment assessment-{{ assessment.status|lower }}" aria-labelledby="assessment-heading" aria-live="polite">
+    <header>
+      <h2 id="assessment-heading">{{ assessment.recommendation_title }}</h2>
+      <span class="status">{{ assessment.risk_label }} risk</span>
+    </header>
+    <p class="muted">{{ assessment.recommendation_detail }}</p>
+    <dl class="review-list">
+      <div><dt>Network</dt><dd>{{ assessment.network_name }}</dd></div>
+      <div><dt>Asset</dt><dd>{{ assessment.token_standard }}</dd></div>
+      <div><dt>Amount</dt><dd>{{ assessment.amount }}</dd></div>
+      <div><dt>Recipient</dt><dd><code>{{ assessment.destination_masked }}</code></dd></div>
+      {% if not review %}<div><dt>Estimated network fee</dt><dd>{{ assessment.fee_estimate }}</dd></div>{% endif %}
+    </dl>
+    <ul class="check-list">
+      {% for check in assessment.checks %}
+      <li class="check-{{ check.state|lower }}"><strong>{{ check.label }}</strong><span>{{ check.detail }}</span></li>
+      {% endfor %}
+    </ul>
+    {% if review %}
+    <dl class="review-list">
+      <div><dt>Finova fee</dt><dd>{{ review.fee }}</dd></div>
+      <div><dt>Total from your balance</dt><dd>{{ review.total }}</dd></div>
+    </dl>
+    <p class="network-warning">Blockchain transfers cannot be reversed. Confirm the address and network before you continue.</p>
+    <form method="post" action="{% url 'wallet:withdrawal_confirm' %}" class="form-stack withdrawal-confirm">
+      {% csrf_token %}{% include "partials/form_fields.html" with form=review.form %}
+      <button type="submit">Confirm and send</button>
+    </form>
+    {% else %}
+    <p class="assessment-result"><strong>No funds moved.</strong> Your balance has not changed.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <form method="post" class="external-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {{ form.currency }}{{ form.currency.errors }}
+    <fieldset class="network-fieldset">
+      <legend>Network</legend>
+      <div class="network-grid">
+        {% for network in networks %}
+        <label class="network-option">
+          <input type="radio" name="network" value="{{ network.code }}" required{% if form.network.value == network.code %} checked{% endif %}>
+          <span class="network-option-body">
+            <span class="network-option-title"><strong>{{ network.name }}</strong><small>{{ network.token_standard }}</small></span>
+            <span class="network-option-fact"><small>Address format</small>{{ network.address_format }}</span>
+            {% if network.code in ready_networks %}
+            <span class="network-option-fact"><small>Finova fee</small>{{ withdrawal_fee }}</span>
+            {% else %}
+            <span class="network-option-fact"><small>Estimated network fee</small>{{ network.fee_estimate }}</span>
+            {% endif %}
+            <span class="network-warning">{{ network.wrong_network_warning }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+      {{ form.network.errors }}
+      <p class="muted network-footnote">Fee estimates are per transfer, checked {{ fees_checked }}, and change with network conditions.</p>
+    </fieldset>
+
+    <section class="panel panel-narrow form-stack">
+      <p class="available-line"><span>Available</span><strong>{{ available }}</strong></p>
+      {% include "partials/field.html" with field=form.destination %}
+      {% include "partials/field.html" with field=form.amount %}
+      {% include "partials/field.html" with field=form.confirm_network %}
+      <button type="submit">Check address</button>
+    </section>
+  </form>
+
+  {% if withdrawals %}
+  <section class="panel custody-history" aria-labelledby="withdrawals-heading">
+    <h2 id="withdrawals-heading">Recent withdrawals</h2>
+    <dl class="review-list">
+      {% for item in withdrawals %}
+      <div><dt><a href="{% url 'wallet:withdrawal_detail' item.id %}">{{ item.amount_minor|minor_amount }} USDT on {{ item.get_network_display }}</a></dt><dd><span class="status status-{{ item.status|lower }}">{{ item.get_status_display }}</span></dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

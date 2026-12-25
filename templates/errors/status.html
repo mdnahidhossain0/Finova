@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Finova{% endblock %}
+{% block content %}
+<section class="panel panel-narrow service-state" role="alert">
+  <p class="eyebrow">Finova</p>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  {% if retry_after %}<p class="muted">You can try again in {{ retry_after }} seconds.</p>{% endif %}
+  {% if user.is_authenticated %}<a class="button button-secondary" href="{% url 'dashboard' %}">Back to wallet overview</a>{% else %}<a class="button button-secondary" href="{% url 'home' %}">Back to home</a>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Asset Intelligence · Finova{% endblock %}
+{% block content %}
+<header class="page-header intelligence-header">
+  <div>
+    <p class="eyebrow">Asset intelligence</p>
+    <h1>Know what your wallet can support</h1>
+    <p class="muted">Use real wallet activity to understand cash flow, protect a safety buffer, and decide what you can spend.</p>
+  </div>
+  <span class="status status-ready">Private · Deterministic</span>
+</header>
+
+<section aria-labelledby="portfolio-heading">
+  <div class="section-heading"><h2 id="portfolio-heading">Portfolio overview</h2><span class="muted">USDT wallet</span></div>
+  <div class="portfolio-grid">
+    {% for asset in portfolio %}
+    <article class="portfolio-card">
+      <div class="portfolio-card-top"><span class="asset-symbol">{{ asset.currency }}</span><span class="status">{{ asset.reserved_percent }}% reserved</span></div>
+      <p class="portfolio-balance"><small>Total balance</small><strong>{{ asset.balance }}</strong></p>
+      <div class="portfolio-split"><span><small>Available</small><strong>{{ asset.available }}</strong></span><span><small>Reserved</small><strong>{{ asset.reserved }}</strong></span></div>
+      <div class="allocation-track" role="img" aria-label="{{ asset.reserved_percent }} percent reserved"><span style="width:{{ asset.reserved_percent }}%"></span></div>
+      <dl class="activity-strip">
+        <div><dt>30d in</dt><dd>{{ asset.incoming_30d }}</dd></div>
+        <div><dt>30d out</dt><dd>{{ asset.outgoing_30d }}</dd></div>
+        <div><dt>Net</dt><dd class="net-{{ asset.net_direction }}">{% if asset.net_direction == "down" %}−{% else %}+{% endif %}{{ asset.net_30d }}</dd></div>
+      </dl>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel activity-calendar" aria-labelledby="calendar-heading">
+  <div class="calendar-toolbar">
+    <div><p class="eyebrow">Money calendar</p><h2 id="calendar-heading">{{ activity_calendar.label }}</h2></div>
+    <nav aria-label="Calendar month">
+      <a class="button button-secondary" href="?month={{ activity_calendar.previous }}" aria-label="Previous month">←</a>
+      <a class="button button-secondary" href="?month={{ activity_calendar.next }}" aria-label="Next month">→</a>
+    </nav>
+  </div>
+  <div class="calendar-grid calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+  <div class="calendar-grid" role="group" aria-label="Wallet activity for {{ activity_calendar.label }}">
+    {% for week in activity_calendar.weeks %}{% for day in week %}
+    <article class="calendar-day{% if not day.in_month %} outside-month{% endif %}{% if day.is_today %} today{% endif %}">
+      <time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date.day }}</time>
+      <div class="calendar-events">
+        {% for event in day.events %}<span class="calendar-event event-{{ event.direction }}"><strong>{{ event.label }}</strong><small>{{ event.amount }}</small></span>{% endfor %}
+      </div>
+    </article>
+    {% endfor %}{% endfor %}
+  </div>
+  <p class="calendar-empty">No wallet activity this month.</p>
+  <p class="calendar-legend"><span class="event-in">Received / deposit</span><span class="event-out">Sent / payment</span><span class="event-planned">Purchase planned, not charged</span></p>
+</section>
+
+<div class="intelligence-layout">
+  <section class="panel affordability-panel">
+    <p class="eyebrow">Purchase affordability</p>
+    <h2>Can I afford this?</h2>
+    <p class="muted">Compare a purchase with your spendable balance and choose how much you want to keep untouched.</p>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button type="submit">Analyze affordability</button>
+    </form>
+    {% if affordability %}
+    <div class="affordability-result {% if affordability.affordable %}result-pass{% else %}result-block{% endif %}" role="status">
+      <div><span class="result-kicker">{% if not affordability.affordable %}Not affordable{% elif affordability.within_safe_budget %}Within safe budget{% else %}Affordable with caution{% endif %}</span><strong>{{ affordability.amount }}</strong></div>
+      <dl><div><dt>Available now</dt><dd>{{ affordability.available }}</dd></div><div><dt>Suggested spending limit</dt><dd>{{ affordability.safe_budget }}</dd></div><div><dt>Protected buffer</dt><dd>{{ affordability.buffer }}</dd></div><div><dt>After purchase</dt><dd>{{ affordability.remaining }}</dd></div><div><dt>Balance used</dt><dd>{{ affordability.usage_percent }}%</dd></div></dl>
+      {% for warning in affordability.warnings %}<p class="explainable-warning">{{ warning }}</p>{% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="panel copilot-panel">
+    <p class="eyebrow">Financial copilot</p>
+    <h2>What needs attention</h2>
+    <div class="insight-list">
+      {% for insight in insights %}
+      <article class="insight-item insight-{{ insight.level|lower }}">
+        <span class="insight-dot" aria-hidden="true"></span>
+        <div><strong>{{ insight.title }}</strong><p>{{ insight.detail }}</p></div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="privacy-note" aria-label="Asset intelligence limitation">
+  <span class="privacy-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.6 2.9 8.4 7 10 4.1-1.6 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+  <span><strong>Decision support, not financial advice</strong><small>Results use current Finova balances only. External assets, market prices, taxes, and exchange rates are excluded until verified providers are connected.</small></span>
+</section>
+{% endblock %}

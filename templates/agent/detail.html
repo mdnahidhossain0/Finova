@@ -1,0 +1,110 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}{{ task.title }} · Finova{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/agent.css' %}?v=20261125c">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/agent.js' %}?v=20261125c" defer></script>{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'agent:index' %}"><span aria-hidden="true">←</span> Assistant tasks</a>
+<div class="agent-task" data-task-progress data-url="{% url 'agent:progress' task.id %}" data-status="{{ task.status }}">
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Assistant task · {% if task.planner == 'ai' %}AI planner{% else %}Built-in planner{% endif %}</p>
+    <h1>{{ task.title }}</h1>
+    <p><span class="status agent-status-{{ task.status|lower }}" data-task-status>{{ task.get_status_display }}</span></p>
+  </div>
+  <div class="quick-actions">
+    {% if task.status == 'PLANNED' %}
+    <form method="post" action="{% url 'agent:run' task.id %}">{% csrf_token %}<button type="submit">{% if task.logs.exists %}Continue{% else %}Start{% endif %}</button></form>
+    {% endif %}
+    {% if task.is_active %}
+    <form method="post" action="{% url 'agent:cancel' task.id %}">{% csrf_token %}<button type="submit" class="button-secondary">Cancel task</button></form>
+    {% endif %}
+  </div>
+</header>
+
+<section class="panel agent-plan" aria-labelledby="plan-heading">
+  <h2 id="plan-heading">Plan</h2>
+  <blockquote class="agent-request">{{ task.request }}</blockquote>
+  <dl class="review-list">
+    <div><dt>Looking for</dt><dd>{{ intent.query|default:"Anything that matches" }} <small class="muted">({{ intent.category }})</small></dd></div>
+    {% if intent.max_price %}<div><dt>Budget</dt><dd>{{ intent.max_price.text }}{% if budget_usd_minor %} ≈ {{ budget_usd_minor|minor_amount }} USD{% else %} <small class="muted">(couldn't convert to USD)</small>{% endif %}</dd></div>{% endif %}
+    {% if intent.brands %}<div><dt>Brands</dt><dd>{{ intent.brands|join:", " }}</dd></div>{% endif %}
+  </dl>
+  <ol class="agent-steps" data-steps>
+    {% for step in steps %}
+    <li class="agent-step step-{{ step.status|lower }}" data-step="{{ step.position }}">
+      <span class="agent-step-dot" aria-hidden="true"></span>
+      <span class="agent-step-body"><strong>{{ step.title }}</strong><small>{{ step.agent_label }}</small></span>
+      <span class="status step-status" data-step-status>{{ step.get_status_display }}</span>
+      {% if step.requires_approval and step.status == 'PENDING' %}<span class="status status-pending agent-gate">Needs approval</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% for approval in approvals %}{% if approval.status == 'PENDING' %}
+<section class="panel approval-card" aria-labelledby="approval-{{ approval.id }}">
+  <p class="eyebrow">Your approval is needed</p>
+  <h2 id="approval-{{ approval.id }}">{{ approval.get_action_display }}{% if approval.snapshot.source_name %} · {{ approval.snapshot.source_name }}{% endif %}</h2>
+  <dl class="review-list">
+    {% if approval.snapshot.title %}<div><dt>Item</dt><dd>{{ approval.snapshot.title }}</dd></div>{% endif %}
+    {% if approval.snapshot.quantity %}<div><dt>Quantity</dt><dd>{{ approval.snapshot.quantity }}</dd></div>{% endif %}
+    {% for line in approval.snapshot.lines %}<div><dt>{{ line.quantity }} × {{ line.title }}</dt><dd>{{ line.total_usd_minor|minor_amount }} USD</dd></div>{% endfor %}
+    {% if approval.snapshot.summary %}<div><dt>Event</dt><dd>{{ approval.snapshot.summary }}</dd></div><div><dt>Starts</dt><dd>{{ approval.snapshot.start }}</dd></div>{% endif %}
+    {% if approval.snapshot.total_usd_minor %}<div><dt>Total</dt><dd><strong>{{ approval.snapshot.total_usd_minor|minor_amount }} USD</strong> {% include "partials/fx_estimate.html" with amount_minor=approval.snapshot.total_usd_minor %}</dd></div>{% endif %}
+    {% if approval.snapshot.budget %}<div><dt>Your budget</dt><dd>{{ approval.snapshot.budget }}</dd></div>{% endif %}
+    <div><dt>Expires</dt><dd>{{ approval.expires_at|timeuntil }}</dd></div>
+  </dl>
+  <p class="notice info">{% if approval.snapshot.simulated %}Sandbox platform: this is simulated, nothing is charged and nothing is delivered.{% else %}Approving acts at {{ approval.snapshot.source_name }} only.{% endif %} No USDT or Web3 funds are moved.</p>
+  <div class="form-actions">
+    <form method="post" action="{% url 'agent:approve' task.id approval.id %}">{% csrf_token %}<input type="hidden" name="fingerprint" value="{{ approval.fingerprint }}"><button type="submit">Approve</button></form>
+    <form method="post" action="{% url 'agent:reject' task.id approval.id %}">{% csrf_token %}<button type="submit" class="button-secondary">Decline</button></form>
+  </div>
+</section>
+{% endif %}{% endfor %}
+
+{% if ranked %}
+<section class="panel" aria-labelledby="compare-heading">
+  <h2 id="compare-heading">Comparison</h2>
+  <div class="table-wrap">
+    <table class="agent-compare">
+      <thead><tr><th scope="col">#</th><th scope="col">Option</th><th scope="col">Store</th><th scope="col">Price</th><th scope="col">Rating</th><th scope="col">Delivery</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        {% for offer in ranked %}
+        <tr{% if forloop.first %} class="is-best"{% endif %}>
+          <td class="rank">{{ forloop.counter }}</td>
+          <td><strong>{{ offer.title }}</strong>{% if offer.details %}<small class="muted agent-specs">{% for key, value in offer.details.items %}{{ value }}{% if not forloop.last %} · {% endif %}{% endfor %}</small>{% endif %}</td>
+          <td>{{ offer.source_name }}</td>
+          <td class="num">{{ offer.price_usd_minor|minor_amount }} USD {% include "partials/fx_estimate.html" with amount_minor=offer.price_usd_minor %}</td>
+          <td data-label="Rating">{{ offer.rating|default:"–" }}</td>
+          <td data-label="Delivery">{% if offer.delivery_days is None %}–{% elif offer.delivery_days == 0 %}Same day{% else %}{{ offer.delivery_days }} day{{ offer.delivery_days|pluralize }}{% endif %}</td>
+          <td data-label="Why">{{ offer.reasons|join:", "|default:"–" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% for approval in approvals %}{% if approval.status == 'EXECUTED' %}
+<section class="panel agent-result" aria-label="Completed action">
+  <p class="eyebrow">Done</p>
+  <h2>{{ approval.get_action_display }}{% if approval.snapshot.source_name %} · {{ approval.snapshot.source_name }}{% endif %}</h2>
+  {% if approval.result.confirmation %}<p>Confirmation <strong>{{ approval.result.confirmation }}</strong>{% if approval.result.simulated %} <small class="muted">(simulated, nothing charged)</small>{% endif %}</p>{% endif %}
+  {% if approval.result.proposal_id %}<p><a class="button" href="{% url 'shopping:proposal_detail' approval.result.proposal_id %}">Review the purchase proposal</a></p>{% endif %}
+  {% if approval.action == 'CART_ADD' %}<p><a class="text-link" href="{% url 'agent:cart' %}">Open your carts</a></p>{% endif %}
+</section>
+{% endif %}{% endfor %}
+
+<section class="panel" aria-labelledby="log-heading">
+  <h2 id="log-heading">Activity log</h2>
+  <ol class="agent-log" data-log aria-live="polite">
+    {% for entry in logs %}
+    <li class="log-{{ entry.level|lower }}" data-log-id="{{ entry.id }}"><time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|time:"H:i:s" }}</time> <span class="agent-log-agent">{{ entry.agent_label }}</span> <span>{{ entry.message }}</span></li>
+    {% endfor %}
+  </ol>
+  <p class="muted agent-live" data-live-note{% if not task.is_active or task.status == 'AWAITING_APPROVAL' %} hidden{% endif %}>Updating live…</p>
+</section>
+</div>
+{% include "partials/fx_attribution.html" %}
+{% endblock %}

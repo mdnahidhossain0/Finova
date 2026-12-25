@@ -1,0 +1,1 @@
+{% if fx_local %}<p class="fx-attribution muted">Local amounts are estimates in {{ fx_local.currency }} for your country. <a href="https://www.exchangerate-api.com" rel="noopener noreferrer">Rates By Exchange Rate API</a>{% if fx_local.provider_updated_at %} · updated {{ fx_local.provider_updated_at|date:"M j, Y" }}{% endif %}</p>{% endif %}

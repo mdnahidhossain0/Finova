@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}Carts · Finova{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/agent.css' %}?v=20261125c">{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'agent:index' %}"><span aria-hidden="true">←</span> Assistant tasks</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Connected stores</p>
+    <h1>Your carts</h1>
+    <p class="muted">Items the assistant added after your approval, read live from each connected store.</p>
+  </div>
+</header>
+{% for entry in carts %}
+<section class="panel" aria-labelledby="cart-{{ entry.connection.id }}">
+  <div class="section-heading"><h2 id="cart-{{ entry.connection.id }}">{{ entry.connection.spec.name }}</h2>{% if entry.connection.spec.sandbox %}<span class="status">Sandbox</span>{% endif %}</div>
+  {% if entry.error %}<p class="notice warning">{{ entry.error }}</p>
+  {% elif entry.lines %}
+  <div class="table-wrap">
+    <table class="agent-compare">
+      <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+      <tbody>
+        {% for line in entry.lines %}
+        <tr>
+          <td><strong>{{ line.title }}</strong></td><td data-label="Qty">{{ line.quantity }}</td>
+          <td class="num">{{ line.total_usd_minor|minor_amount }} USD {% include "partials/fx_estimate.html" with amount_minor=line.total_usd_minor %}</td>
+          <td>{% if entry.can_edit %}<form method="post" action="{% url 'agent:cart_remove' entry.connection.id %}">{% csrf_token %}<input type="hidden" name="sku" value="{{ line.sku }}"><button type="submit" class="button-secondary">Remove</button></form>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th scope="row" colspan="2">Total</th><td class="num"><strong>{{ entry.total|minor_amount }} USD</strong></td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <p class="muted">Checkout runs only through an assistant task and your approval.{% if entry.connection.spec.sandbox %} Sandbox orders are simulated and never charged.{% endif %}</p>
+  {% else %}<p class="muted">The cart is empty.</p>{% endif %}
+</section>
+{% empty %}
+<p class="notice info">No connected store has a cart. <a href="{% url 'assistant:apps' %}">Connect a store</a>.</p>
+{% endfor %}
+{% include "partials/fx_attribution.html" %}
+{% endblock %}

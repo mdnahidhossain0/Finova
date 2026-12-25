@@ -1,0 +1,124 @@
+{% extends "base.html" %}{% load static %}{% block title %}{{ conversation.title }} · Finova{% endblock %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/assistant-particles.css' %}?v=20261120f"><link rel="stylesheet" href="{% static 'css/assistant-chat.css' %}?v=20261121b">{% endblock %}{% block extra_js %}<script src="{% static 'js/assistant-particles.js' %}?v=20261120f" defer></script><script src="{% static 'js/assistant-chat.js' %}?v=20261121a" defer></script>{% endblock %}{% block content %}
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="chat-header-top">
+      <p class="eyebrow">{{ conversation.get_intent_display }}</p>
+      {% url 'assistant:detail' conversation.id as detail_url %}{% include "assistant/_chat_actions.html" with conversation=conversation next_url=detail_url %}
+    </div>
+    <h1 data-chat-title-text>{{ conversation.title }}</h1>
+    <p class="muted">AI suggestions are informational until deterministic checks and your confirmation authorize an action.</p>
+  </div>
+
+  <div class="chat-messages" id="chat-messages">
+    {% for message in conversation_messages %}
+    <div class="chat-bubble chat-bubble-{{ message.role|lower }}" data-message-id="{{ message.id }}">
+      <div class="chat-bubble-header">
+        <p class="eyebrow">{{ message.get_role_display }}</p>
+        {% if not message.deleted_at and message.role != 'SYSTEM' %}
+        <form method="post" action="{% url 'assistant:delete_message' conversation.id message.id %}" class="message-delete-form">
+          {% csrf_token %}
+          <button class="icon-button" type="submit" aria-label="Delete {{ message.get_role_display|lower }} message" title="Delete message">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+          </button>
+        </form>
+        {% endif %}
+      </div>
+      {% if message.deleted_at %}
+      <p class="deleted-message">Message deleted</p>
+      {% else %}
+      <div{% if message.role == 'ASSISTANT' %} data-reply-text{% endif %}>{{ message.content|linebreaksbr }}</div>
+      {% if message.metadata.mode == 'unavailable' %}<p class="assistant-mode warning">AI connection unavailable · Guided reply</p>{% elif message.metadata.mode == 'connected' %}<p class="assistant-mode">Connected AI · Review suggestions before acting</p>{% elif message.metadata.mode == 'guided' %}<p class="assistant-mode">Guided assistant</p>{% endif %}
+      {% if message.metadata.agent_task_id %}
+      <div class="proposed-action">
+        <a class="chip" href="{% url 'agent:detail' message.metadata.agent_task_id %}">Track the task and approvals <span aria-hidden="true">→</span></a>
+      </div>
+      {% endif %}
+      {% if message.metadata.proposed_action %}
+      <div class="proposed-action">
+        <span class="status">&rarr; Proposed: {{ message.metadata.proposed_action }}</span>
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    {% if conversation.status == 'WAITING' %}
+    <div class="typing-indicator" role="status" aria-label="Assistant is thinking">
+      <span></span><span></span><span></span>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if sources %}
+  <details class="panel sources-panel">
+    <summary><h2>Sources ({{ sources|length }})</h2></summary>
+    {% for source in sources %}
+    <div class="source-card">
+      <a href="{{ source.url }}" rel="noopener noreferrer">{{ source.title }}</a>
+      <br>{{ source.snippet }}
+      <small>Observed {{ source.observed_at }} - {{ source.get_status_display }}</small>
+      {% if source.status == 'DISCOVERED' %}
+      <form method="post" action="{% url 'research:fetch' source.id %}">
+        {% csrf_token %}
+        <button class="chip" type="submit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Fetch evidence
+        </button>
+      </form>
+      {% elif source.evidence %}
+      <p>{{ source.evidence|truncatechars:500 }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </details>
+  {% endif %}
+
+  <div class="chip-group chat-tools">
+    <a class="chip" href="{% url 'assistant:apps' %}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Connections
+    </a>
+    <a class="chip" href="{% url 'agent:index' %}">Assistant tasks</a>
+    <form method="post" action="{% url 'assistant:research' conversation.id %}">
+      {% csrf_token %}
+      <button class="chip" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Research options
+      </button>
+    </form>
+    <form method="post" action="{% url 'assistant:save_budget' conversation.id %}">
+      {% csrf_token %}
+      <button class="chip" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Save budget draft
+      </button>
+    </form>
+    <form method="post" action="{% url 'assistant:save_plan' conversation.id %}">
+      {% csrf_token %}
+      <button class="chip" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Save project plan
+      </button>
+    </form>
+  </div>
+
+  {% if form.errors %}
+  <div class="notice error" role="alert">
+    {% for field in form %}{% for error in field.errors %}<p>{{ error }}</p>{% endfor %}{% endfor %}
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  {% include "assistant/_voice_panel.html" with conversation=conversation %}
+  <div class="voice-scope" data-voice-scope data-new-url="{% url 'assistant:new' %}" data-delete-url="{% url 'assistant:delete_conversation' conversation.id %}">
+  <form method="post" class="chat-input-bar">
+    {% csrf_token %}
+    <textarea id="id_content" name="content" aria-label="Message to assistant" maxlength="4000" rows="1" placeholder="Type your message..." required>{{ form.content.value|default_if_none:'' }}</textarea>
+    {% include "assistant/_voice_input.html" %}
+    <button type="submit">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Send
+    </button>
+  </form>
+  </div>
+</div>
+{% endblock %}

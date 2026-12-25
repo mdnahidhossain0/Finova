@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Send funds · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'wallet:send' %}"><span aria-hidden="true">←</span> Send options</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Internal transfer</p>
+    <h1>Send USDT inside Finova</h1>
+    <p class="muted">Enter the recipient's transfer key. Internal transfers stay on the Finova ledger with no network fee, email addresses stay private, and your current password is required for every transfer.</p>
+  </div>
+</header>
+<section class="panel panel-narrow" aria-label="Transfer details">
+  <p class="available-line"><span>Available</span><strong>{{ available }}</strong></p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit">Review transfer</button>
+  </form>
+</section>
+<section class="panel panel-narrow" aria-labelledby="limits-heading">
+  <h2 id="limits-heading">Today's limits</h2>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Asset</th><th>Daily limit</th><th>Remaining today</th></tr></thead>
+      <tbody>
+        {% for limit in transfer_limits %}
+        <tr><td data-label="Asset">{{ limit.currency }}</td><td data-label="Daily limit">{{ limit.daily_limit }}</td><td data-label="Remaining today">{{ limit.remaining }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

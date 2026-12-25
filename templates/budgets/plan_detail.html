@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ plan.title }} · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'budgets:plans' %}"><span aria-hidden="true">←</span> Project Plans</a>
+<header class="page-header">
+  <div><p class="eyebrow">Project plan</p><h1>{{ plan.title }}</h1><p class="muted">{{ plan.summary }}</p></div>
+</header>
+<div class="content-grid">
+  <section class="panel">
+    <div class="panel-section"><h2>Requirements</h2>{% if plan.requirements %}<ul class="bullet-list">{% for item in plan.requirements %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="empty">None recorded.</p>{% endif %}</div>
+    <div class="panel-section"><h2>Deliverables</h2>{% if plan.deliverables %}<ul class="bullet-list">{% for item in plan.deliverables %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="empty">None recorded.</p>{% endif %}</div>
+  </section>
+  <section class="panel">
+    <div class="panel-section"><h2>Risks</h2>{% if plan.risks %}<ul class="bullet-list">{% for item in plan.risks %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="empty">None recorded.</p>{% endif %}</div>
+    <div class="panel-section"><h2>Next actions</h2>{% if plan.next_actions %}<ul class="bullet-list">{% for item in plan.next_actions %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="empty">None recorded.</p>{% endif %}</div>
+  </section>
+</div>
+{% endblock %}

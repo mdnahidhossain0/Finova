@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Profile · Finova{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">Account</p><h1{% if not user.has_approved_kyc %} class="account-name-unverified"{% endif %}>{{ profile.display_name|default:"Finova user" }}</h1><p class="muted">Share your transfer key to receive money without sharing your email address.</p></div>
+  <div class="actions"><a class="button{% if not user.has_approved_kyc %} button-danger-outline{% else %} button-secondary{% endif %}" href="{% url 'accounts:kyc' %}">KYC verification</a><a class="button" href="{% url 'accounts:settings' %}">Edit profile</a></div>
+</header>
+<section class="panel panel-narrow">
+  <dl class="review-list">
+    <div><dt>Name</dt><dd>{{ profile.display_name|default:"Not set" }}</dd></div>
+    <div><dt>Transfer key</dt><dd><code class="transfer-key">{{ profile.transfer_key }}</code><br><button class="copy-button button-secondary" type="button" data-copy="{{ profile.transfer_key }}">Copy key</button></dd></div>
+    <div><dt>Country</dt><dd>{{ profile.country_name|default:"Not set" }}</dd></div>
+    <div><dt>Timezone</dt><dd>{{ profile.timezone }}</dd></div>
+    <div><dt>Member since</dt><dd>{{ user.date_joined }}</dd></div>
+  </dl>
+</section>
+<section class="panel panel-narrow kyc-card" aria-labelledby="kyc-heading">
+  <div class="section-heading">
+    <div><p class="eyebrow">Identity verification</p><h2 id="kyc-heading">Know your customer (KYC)</h2></div>
+    {% if verification %}<span class="status kyc-{{ verification.status|lower }}">{{ verification.get_status_display }}</span>{% else %}<span class="status">Required</span>{% endif %}
+  </div>
+  {% if not verification %}
+    <p class="muted">Complete identity verification before sending, receiving, shopping, or using wallet tools.</p>
+    <a class="button" href="{% url 'accounts:kyc' %}">Start KYC verification</a>
+  {% elif verification.status == 'PENDING' %}
+    <p class="muted">Your identity details were submitted on {{ verification.submitted_at }} and are waiting for administrator review.</p>
+    <a class="button-secondary button" href="{% url 'accounts:kyc' %}">View submission status</a>
+  {% elif verification.status == 'REJECTED' %}
+    <p class="notice warning"><strong>Action required.</strong> {{ verification.rejection_reason }}</p>
+    <a class="button" href="{% url 'accounts:kyc' %}">Correct and resubmit</a>
+  {% else %}
+    <p class="muted">Your identity was approved{% if verification.reviewed_at %} on {{ verification.reviewed_at }}{% endif %}. Wallet activity is enabled.</p>
+  {% endif %}
+</section>
+{% endblock %}

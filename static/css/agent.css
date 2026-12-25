@@ -1,0 +1,98 @@
+/* Connections and assistant tasks. Uses the app.css design tokens. */
+
+.connector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.connector-card { display: flex; flex-direction: column; gap: .6rem; margin: 0; }
+.connector-card.is-connected { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.connector-card-top { display: flex; align-items: flex-start; gap: .75rem; }
+.connector-card-title { flex: 1; min-width: 0; }
+.connector-card-title h2 { font-size: 1.05rem; margin: 0; }
+.connector-card-title p { margin: .1rem 0 0; font-size: .85rem; }
+.connector-desc { margin: 0; font-size: .92rem; }
+.connector-meta { margin: 0; font-size: .85rem; overflow-wrap: anywhere; }
+.connector-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+.connector-actions .button { text-decoration: none; }
+
+.consent-card h1 { font-size: 1.35rem; }
+.consent-deny { margin-top: .6rem; }
+.consent-scopes { border: 0; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.consent-scopes legend { font-weight: 600; margin-bottom: .4rem; }
+.consent-scopes .check { display: flex; align-items: flex-start; gap: .6rem; min-height: var(--tap, 2.75rem); }
+.consent-scopes .check input { margin-top: .2rem; flex: none; width: 1.1rem; height: 1.1rem; }
+
+.agent-request {
+  margin: 0 0 1rem;
+  padding: .75rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+  border-radius: .4rem;
+  overflow-wrap: anywhere;
+}
+
+.agent-steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.agent-step {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem;
+  padding: .6rem .75rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--surface);
+}
+.agent-step-body { flex: 1 1 12rem; display: grid; min-width: 0; }
+.agent-step-body small { color: var(--muted); }
+.agent-step-dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--border-strong, var(--border)); flex: none; }
+.step-running .agent-step-dot { background: var(--warning); animation: agent-pulse 1s ease-in-out infinite; }
+.step-awaiting_approval .agent-step-dot { background: var(--warning); }
+.step-done .agent-step-dot { background: var(--accent); }
+.step-failed .agent-step-dot, .step-rejected .agent-step-dot { background: var(--danger); }
+.step-skipped { opacity: .7; }
+.step-done .step-status { border-color: var(--accent); color: var(--accent); }
+.step-running .step-status, .step-awaiting_approval .step-status { border-color: var(--warning); color: var(--warning); }
+.step-failed .step-status, .step-rejected .step-status { border-color: var(--danger); color: var(--danger); }
+.agent-gate { font-size: .75rem; }
+@keyframes agent-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .step-running .agent-step-dot { animation: none; } }
+
+.agent-status-completed { border-color: var(--accent); color: var(--accent); }
+.agent-status-running, .agent-status-planned, .agent-status-awaiting_approval { border-color: var(--warning); color: var(--warning); }
+.agent-status-failed, .agent-status-cancelled { border-color: var(--danger); color: var(--danger); }
+
+.approval-card { border: 2px solid var(--warning); }
+.approval-card .form-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.approval-card .form-actions form { margin: 0; }
+.agent-result { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+
+.agent-compare { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.agent-compare th, .agent-compare td { padding: .55rem .6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.agent-compare .num { white-space: nowrap; }
+.agent-compare .num .fx-estimate { display: block; white-space: normal; }
+.agent-compare tr.is-best td { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.agent-specs { display: block; font-size: .8rem; }
+
+.agent-log { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .9rem; max-height: 26rem; overflow-y: auto; }
+.agent-log li { padding: .35rem .5rem; border-left: 3px solid var(--border); overflow-wrap: anywhere; }
+.agent-log time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.agent-log-agent { font-weight: 600; }
+.agent-log .log-success { border-left-color: var(--accent); }
+.agent-log .log-warning { border-left-color: var(--warning); }
+.agent-log .log-error { border-left-color: var(--danger); }
+.agent-live { margin: .5rem 0 0; font-size: .85rem; }
+
+.agent-notifications, .agent-memory { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.agent-notifications li { display: grid; gap: .15rem; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: .55rem; }
+.agent-notifications li.is-unread { border-left: 3px solid var(--warning); }
+.agent-notifications li.level-success.is-unread { border-left-color: var(--accent); }
+.agent-notifications li.level-error.is-unread { border-left-color: var(--danger); }
+.agent-memory li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .4rem 0; border-bottom: 1px solid var(--border); }
+.agent-memory li form { margin: 0; }
+
+@media (max-width: 640px) {
+  .agent-compare thead { display: none; }
+  .agent-compare tfoot th { padding-left: 0; }
+  .agent-compare, .agent-compare tbody, .agent-compare tr, .agent-compare td { display: block; width: 100%; }
+  .agent-compare tr { border-bottom: 1px solid var(--border); padding: .5rem 0; }
+  .agent-compare td { border: 0; padding: .15rem 0; }
+  .agent-compare td.rank { display: none; }
+  .agent-compare td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+  .agent-compare tfoot { display: block; }
+}

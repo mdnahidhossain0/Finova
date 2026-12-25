@@ -1,0 +1,229 @@
+/* Finova sign-in and registration pages: animated backdrop, glass card and avatar. */
+
+main:has(.login-card) {
+  display: grid;
+  align-content: center;
+  min-height: calc(100dvh - 10rem);
+}
+
+/* Backdrop ------------------------------------------------------------- */
+.login-backdrop {
+  --login-glow-a: color-mix(in srgb, var(--accent) 30%, transparent);
+  --login-glow-b: color-mix(in srgb, #3f8cff 20%, transparent);
+  --login-line: color-mix(in srgb, var(--accent) 24%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.login-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--login-line) 1px, transparent 1.5px);
+  background-size: 1.75rem 1.75rem;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 10%, transparent 68%);
+  mask-image: radial-gradient(ellipse at center, #000 10%, transparent 68%);
+}
+
+.login-orb {
+  position: absolute;
+  width: clamp(22rem, 52vw, 44rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--login-glow-a), transparent 68%);
+  will-change: transform;
+  animation: login-drift 16s ease-in-out infinite alternate;
+}
+
+.login-orb:nth-child(1) { top: -18%; left: -12%; }
+.login-orb:nth-child(2) {
+  right: -14%;
+  bottom: -24%;
+  background: radial-gradient(circle, var(--login-glow-b), transparent 68%);
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+.login-orb:nth-child(3) {
+  top: 30%;
+  left: 56%;
+  width: clamp(14rem, 28vw, 24rem);
+  animation-duration: 13s;
+}
+
+.login-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(34rem, 62vw, 56rem);
+  aspect-ratio: 1;
+  margin: calc(clamp(34rem, 62vw, 56rem) / -2) 0 0 calc(clamp(34rem, 62vw, 56rem) / -2);
+  border: 1px solid var(--login-line);
+  border-radius: 50%;
+  animation: login-spin 48s linear infinite;
+}
+
+.login-orbit::after {
+  content: "";
+  position: absolute;
+  top: 14.6%;
+  left: 14.6%;
+  width: .6rem;
+  height: .6rem;
+  margin: -.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 1rem var(--accent);
+}
+
+.login-orbit + .login-orbit {
+  width: clamp(46rem, 84vw, 76rem);
+  margin: calc(clamp(46rem, 84vw, 76rem) / -2) 0 0 calc(clamp(46rem, 84vw, 76rem) / -2);
+  animation-duration: 72s;
+  animation-direction: reverse;
+}
+
+@keyframes login-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(6%, 8%, 0) scale(1.12); }
+}
+
+@keyframes login-spin { to { transform: rotate(360deg); } }
+
+@keyframes login-card-in {
+  from { opacity: 0; transform: translateY(1.25rem) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Card ----------------------------------------------------------------- */
+.auth-card.login-card {
+  width: min(100%, 28rem);
+  padding: clamp(1.35rem, 4vw, 2.25rem);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, #000 16%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  animation: login-card-in .55s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.login-card .auth-intro { margin-bottom: 1.35rem; text-align: center; }
+.login-card .auth-intro .eyebrow { margin-bottom: .35rem; }
+.login-card .auth-intro > p:last-child { margin-inline: auto; }
+.login-card .auth-links { flex-direction: column; gap: 0; }
+
+/* Password field ------------------------------------------------------- */
+.login-password { position: relative; }
+.login-password input { padding-right: 3.25rem; }
+
+.login-password .login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: .1rem;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+
+.login-password .login-password-toggle[hidden] { display: none; }
+
+.login-password .login-password-toggle:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+  transform: translateY(-50%);
+}
+
+.login-password-toggle svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.login-password-toggle .icon-hide,
+.login-password-toggle[data-revealed="true"] .icon-show { display: none; }
+.login-password-toggle[data-revealed="true"] .icon-hide { display: block; }
+
+/* Avatar --------------------------------------------------------------- */
+.login-avatar {
+  --la-ease: cubic-bezier(.16, 1, .3, 1);
+  width: clamp(6.75rem, 30vw, 8.5rem);
+  aspect-ratio: 1;
+  margin: 0 auto 1.15rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #a8e3cf;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent),
+    0 0 0 7px color-mix(in srgb, var(--accent) 12%, transparent),
+    0 .6rem 1.6rem color-mix(in srgb, #000 18%, transparent);
+}
+
+.login-avatar svg { display: block; width: 100%; height: 100%; }
+
+.login-avatar :is(.la-eye-l, .la-eye-r, .la-nose, .la-mouth, .la-chin, .la-face, .la-brow, .la-hair, .la-outer-ear, .la-ear-hair) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .9s var(--la-ease);
+}
+
+.login-avatar :is(.la-face, .la-brow) { transform-origin: center top; }
+.login-avatar .la-hair { transform-origin: center bottom; }
+
+.la-mouth-shape {
+  opacity: 0;
+  transform: scale(.82);
+  transform-box: fill-box;
+  transform-origin: center top;
+  transition: opacity .22s ease, transform .4s var(--la-ease);
+}
+
+.login-avatar[data-mouth="small"] .la-mouth-small,
+.login-avatar[data-mouth="medium"] .la-mouth-medium,
+.login-avatar[data-mouth="large"] .la-mouth-large {
+  opacity: 1;
+  transform: none;
+}
+
+.la-arm-l, .la-arm-r {
+  transform-box: fill-box;
+  transition: transform .8s cubic-bezier(.25, .46, .45, .94);
+}
+
+.la-arm-l { transform: translate(-93px, 220px) rotate(105deg); transform-origin: top left; }
+.la-arm-r { transform: translate(-93px, 220px) rotate(-105deg); transform-origin: top right; }
+
+.login-avatar[data-cover="true"] :is(.la-arm-l, .la-arm-r) {
+  transform: translate(-93px, 2px) rotate(0deg);
+  transition-duration: .45s;
+}
+
+.login-avatar[data-cover="true"] .la-arm-r { transition-delay: .08s; }
+
+/* Dark theme ----------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  .login-backdrop {
+    --login-glow-a: color-mix(in srgb, var(--accent) 22%, transparent);
+    --login-glow-b: color-mix(in srgb, #5b8cff 20%, transparent);
+    --login-line: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .auth-card.login-card { box-shadow: 0 1.5rem 4rem color-mix(in srgb, #000 45%, transparent); }
+}
+
+/* Reduced motion: state changes stay, movement goes ----------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .login-orb, .login-orbit, .auth-card.login-card { animation: none; }
+  .login-avatar *, .login-avatar[data-cover="true"] * { transition: none !important; }
+}

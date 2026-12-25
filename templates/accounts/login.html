@@ -1,0 +1,15 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Sign in · Finova{% endblock %}
+{% block auth_card %}
+  <div class="auth-intro">
+    <p class="eyebrow">Welcome back</p>
+    <h1 id="auth-heading">Sign in to Finova</h1>
+    <p>Your wallet overview and recent activity are ready when you are.</p>
+  </div>
+  <form method="post" class="form-stack" data-auth-form>
+    {% csrf_token %}
+    {% include "accounts/partials/auth_fields.html" %}
+    <button class="auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+  </form>
+  <div class="auth-links"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a><p class="auth-alternate">New to Finova? <a href="{% url 'accounts:register' %}">Create an account</a></p></div>
+{% endblock %}

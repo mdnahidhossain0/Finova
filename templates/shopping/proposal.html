@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Proposal · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'shopping:search' %}"><span aria-hidden="true">←</span> Product search</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Immutable proposal</p>
+    <h1>{{ proposal.snapshot.title }}</h1>
+    <p><span class="status status-{{ proposal.status|lower }}">{{ proposal.get_status_display }}</span></p>
+  </div>
+</header>
+<section class="panel panel-narrow" aria-label="Proposal terms">
+  <dl class="review-list">
+    <div><dt>Seller</dt><dd>{{ proposal.snapshot.seller }}</dd></div>
+    <div><dt>Variant</dt><dd>{{ proposal.snapshot.variant|default:"Standard" }}</dd></div>
+    <div><dt>Quantity</dt><dd>{{ proposal.snapshot.quantity }}</dd></div>
+    <div><dt>Total</dt><dd>{{ proposal.snapshot.total_minor|minor_amount }} {{ proposal.snapshot.currency }} {% include "partials/fx_estimate.html" with amount_minor=proposal.snapshot.total_minor %}</dd></div>
+    <div><dt>Expires</dt><dd>{{ proposal.expires_at }}</dd></div>
+  </dl>
+  {% if proposal.status == 'PENDING' %}
+  <form method="post" action="{% url 'shopping:proposal_approve' proposal.id %}" class="form-stack">
+    {% csrf_token %}
+    <input type="hidden" name="fingerprint" value="{{ proposal.fingerprint }}">
+    <button type="submit">Approve exact terms</button>
+  </form>
+  {% elif proposal.status == 'APPROVED' %}
+  <p class="notice warning">Checkout is unavailable until a production payment processor is configured.</p>
+  {% endif %}
+</section>
+{% include "partials/fx_attribution.html" %}
+{% endblock %}

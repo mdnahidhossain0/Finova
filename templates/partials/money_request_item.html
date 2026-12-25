@@ -1,0 +1,9 @@
+{% load money %}
+<li>
+  <div class="item-main">
+    <a class="item-title" href="{% url 'money_requests:detail' item.id %}">{{ item.amount_minor|minor_amount }} {{ item.currency }}</a>
+    <span class="item-meta">{{ person.public_name }} · <code>{{ person.transfer_key }}</code></span>
+    {% if item.note %}<span class="item-meta">{{ item.note }}</span>{% endif %}
+  </div>
+  <span class="status status-{{ item.status|lower }}">{{ item.get_status_display }}</span>
+</li>

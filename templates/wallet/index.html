@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Ledger · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Wallet overview</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Wallet Overview</p>
+    <h1>Ledger history</h1>
+    <p class="muted">Your complete account history.</p>
+  </div>
+</header>
+<section class="panel" aria-label="Ledger entries">
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Date</th><th>Type</th><th>Direction</th><th>Amount</th></tr></thead>
+      <tbody>
+        {% for entry in page %}
+        <tr>
+          <td data-label="Date">{{ entry.created_at }}</td>
+          <td data-label="Type">{{ entry.transaction.transaction_type|code_label }}</td>
+          <td data-label="Direction"><span class="status status-{{ entry.direction|lower }}">{{ entry.direction|code_label }}</span></td>
+          <td data-label="Amount"><strong>{{ entry.amount_minor|minor_amount }} {{ entry.currency }}</strong></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty">No wallet activity yet. Transfers and deposits will appear here.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</section>
+{% endblock %}

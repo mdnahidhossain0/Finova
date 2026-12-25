@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Receive · Finova{% endblock %}
+{% block content %}
+<div class="send-shell">
+  <a class="back-link" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Wallet overview</a>
+  <header class="send-header">
+    <p class="eyebrow">Receive USDT</p>
+    <h1>Choose how to receive</h1>
+    <p>Share your transfer key with another Finova user, request a payment, or see the networks for external deposits.</p>
+  </header>
+
+  <section class="panel receive-key" aria-labelledby="receive-key-heading">
+    <div>
+      <h2 id="receive-key-heading">Your transfer key</h2>
+      <p class="muted">Other Finova users can send you USDT with this key. It is free and instant.</p>
+    </div>
+    <div class="receive-key-value">
+      <code class="transfer-key">{{ user.transfer_key }}</code>
+      <button class="copy-button button-secondary" type="button" data-copy="{{ user.transfer_key }}">Copy key</button>
+    </div>
+  </section>
+
+  <div class="send-options receive-options">
+    <a class="send-option send-option-external" href="{% url 'money_requests:deposit' %}">
+      <span class="send-option-topline">
+        <span class="send-option-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></svg>
+        </span>
+        {% if custody_enabled %}<span class="status status-ready">On-chain</span>{% else %}<span class="status status-pending">Custody setup required</span>{% endif %}
+      </span>
+      <span class="send-option-copy">
+        <strong>Deposit USDT</strong>
+        <small>Receive USDT from an external TON or Polygon wallet.</small>
+      </span>
+      <span class="send-option-details">
+        <span><small>Asset</small><strong>USDT</strong></span>
+        <span><small>Networks</small><strong>TON · Polygon</strong></span>
+        <span><small>Status</small><strong>{% if custody_enabled %}Connected{% else %}Not connected{% endif %}</strong></span>
+      </span>
+      <span class="send-option-action">View networks <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="send-option send-option-internal" href="{% url 'money_requests:create' %}">
+      <span class="send-option-topline">
+        <span class="send-option-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 8h10M7 12h7M7 16h5"/><path d="M5 3h14a2 2 0 0 1 2 2v14l-4-3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg>
+        </span>
+        <span class="status status-ready">Private</span>
+      </span>
+      <span class="send-option-copy">
+        <strong>Payment request</strong>
+        <small>Ask another Finova user to send USDT.</small>
+      </span>
+      <span class="send-option-details">
+        <span><small>Recipient</small><strong>Transfer key</strong></span>
+        <span><small>Fee</small><strong>Free</strong></span>
+        <span><small>Approval</small><strong>Required</strong></span>
+      </span>
+      <span class="send-option-action">Create request <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+
+  <section class="privacy-note" aria-label="Receiving privacy">
+    <span class="privacy-note-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.6 2.9 8.4 7 10 4.1-1.6 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    </span>
+    <span><strong>Receive safely</strong><small>Payment requests keep email addresses private. On-chain deposits are publicly visible on the selected network.</small></span>
+  </section>
+</div>
+{% endblock %}

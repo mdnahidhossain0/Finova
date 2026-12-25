@@ -1,0 +1,34 @@
+{% comment %}
+Star toggle + "more" menu (rename, delete) for one chat.
+Params: conversation, next_url (where star/rename return to).
+Works without JS: star is a form, rename and delete open their own pages.
+assistant-chat.js upgrades rename to an inline edit and closes menus on outside click / Escape.
+{% endcomment %}
+<div class="chat-actions" data-chat-actions data-chat-title="{{ conversation.title }}" data-rename-url="{% url 'assistant:rename_conversation' conversation.id %}" data-next="{{ next_url }}">
+  <form method="post" action="{% url 'assistant:star_conversation' conversation.id %}" class="chat-star-form" data-star-form>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <input type="hidden" name="starred" value="{% if conversation.starred_at %}0{% else %}1{% endif %}">
+    <button class="chat-action-button chat-star{% if conversation.starred_at %} is-starred{% endif %}" type="submit"
+            aria-pressed="{% if conversation.starred_at %}true{% else %}false{% endif %}"
+            aria-label="{% if conversation.starred_at %}Remove star from{% else %}Star{% endif %} chat: {{ conversation.title }}"
+            title="{% if conversation.starred_at %}Remove star{% else %}Star chat{% endif %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2.5 15 8.6 21.7 9.6 16.8 14.3 18 21 12 17.8 6 21 7.2 14.3 2.3 9.6 9 8.6 12 2.5"/></svg>
+    </button>
+  </form>
+  <details class="chat-menu">
+    <summary class="chat-action-button" aria-label="More options for chat: {{ conversation.title }}" title="More options">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </summary>
+    <div class="chat-menu-panel">
+      <a class="chat-menu-item" href="{% url 'assistant:rename_conversation' conversation.id %}" data-rename-trigger>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Rename
+      </a>
+      <a class="chat-menu-item chat-menu-danger" href="{% url 'assistant:delete_conversation' conversation.id %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+        Delete
+      </a>
+    </div>
+  </details>
+</div>

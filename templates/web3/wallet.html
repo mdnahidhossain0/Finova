@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Web3 Wallet · Finova{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'web3/wallet.css' %}">{% endblock %}
+{% block content %}
+<div id="web3-root" class="web3-root">
+  <noscript><section class="notice warning"><strong>JavaScript is required.</strong> Your keys are created and encrypted in this browser, so the wallet cannot run without it.</section></noscript>
+  <p class="muted" data-web3-loading>Loading wallet…</p>
+</div>
+{{ web3_config|json_script:"web3-config" }}
+{% endblock %}
+{% block extra_js %}<script type="module" src="{% static 'web3/wallet.js' %}"></script>{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Identity verification · Finova{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kyc-capture.js' %}?v=20261124b" defer></script>{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">Profile security</p><h1>Identity verification</h1><p class="muted">Explore your workspace now. Submit your details to unlock financial and assistant activity after review.</p></div>
+  {% if verification %}<span class="status kyc-{{ verification.status|lower }}">{{ verification.get_status_display }}</span>{% endif %}
+</header>
+{% if request.GET.required == 'activity' %}<p class="notice warning"><strong>KYC approval required.</strong> You can explore the application in view-only mode, but this action cannot be completed yet.</p>{% endif %}
+
+{% if form %}
+<div class="kyc-layout">
+  <section class="panel">
+    {% if verification.status == 'REJECTED' %}<p class="notice warning"><strong>Previous submission rejected.</strong> {{ verification.rejection_reason }}</p>{% endif %}
+    {% if form.non_field_errors %}<div class="notice danger">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" enctype="multipart/form-data" class="form-stack kyc-form" data-kyc-form novalidate>
+      {% csrf_token %}
+      <fieldset class="kyc-step">
+        <legend><span class="kyc-step-number">1</span> Your details</legend>
+        {% include "partials/field.html" with field=form.legal_name %}
+        {% include "partials/field.html" with field=form.date_of_birth %}
+        {% include "partials/field.html" with field=form.country_code %}
+        {% include "partials/field.html" with field=form.document_type %}
+        {% include "partials/field.html" with field=form.document_number %}
+      </fieldset>
+
+      <fieldset class="kyc-step">
+        <legend><span class="kyc-step-number">2</span> Document photos</legend>
+        <p class="muted">Use your passport photo page, national ID card (NID) or driving licence. Place it on a dark surface, fill the frame, and avoid glare.</p>
+        <div class="kyc-photo" data-photo>{% include "partials/field.html" with field=form.document_front %}<img data-photo-preview alt="Document front preview" hidden></div>
+        <div class="kyc-photo" data-photo data-document-back>{% include "partials/field.html" with field=form.document_back %}<img data-photo-preview alt="Document back preview" hidden></div>
+      </fieldset>
+
+      <fieldset class="kyc-step">
+        <legend><span class="kyc-step-number">3</span> Face video</legend>
+        <p class="muted">A 9 second video without sound. Follow the prompts: look straight, turn your head to the left, then to the right.</p>
+        <div class="face-recorder" data-face-recorder hidden>
+          <div class="face-stage">
+            <video data-live autoplay muted playsinline aria-label="Camera preview"></video>
+            <video data-result controls playsinline hidden aria-label="Recorded face video"></video>
+            <div class="face-oval" aria-hidden="true"></div>
+            <p class="face-prompt" data-prompt aria-live="assertive"></p>
+          </div>
+          <div class="actions">
+            <button type="button" data-record>Start camera and record</button>
+            <button type="button" class="button-secondary" data-retake hidden>Record again</button>
+          </div>
+          <p class="muted" data-recorder-status aria-live="polite"></p>
+        </div>
+        <div data-face-fallback>
+          <p class="notice warning" data-fallback-note hidden>Your browser cannot record here. Upload a photo of your face and a short video instead.</p>
+          {% include "partials/field.html" with field=form.face_still %}
+          {% include "partials/field.html" with field=form.face_video %}
+        </div>
+      </fieldset>
+
+      {% include "partials/field.html" with field=form.consent %}
+      <button type="submit">Submit for review</button>
+    </form>
+  </section>
+  <aside class="panel kyc-safety-note">
+    <p class="eyebrow">Your privacy</p>
+    <h2>Protected by design</h2>
+    <ul>
+      <li>Your document number, photos and video are encrypted at rest.</li>
+      <li>Only authorized administrators can open them, and every view is logged.</li>
+      <li>Photos and video are deleted 30 days after the review decision.</li>
+      <li>Wallet activity remains locked until approval.</li>
+      <li>A rejected submission can be corrected and submitted again.</li>
+    </ul>
+  </aside>
+</div>
+{% elif verification.status == 'PENDING' %}
+<section class="panel panel-narrow kyc-state-card"><h2>Review in progress</h2><p>Your details were submitted on {{ verification.submitted_at }}. You can browse every section and manage your account while you wait.</p><a class="button-secondary button" href="{% url 'dashboard' %}">Explore wallet</a></section>
+{% elif verification.status == 'APPROVED' %}
+<section class="panel panel-narrow kyc-state-card"><h2>Identity approved</h2><p>Your wallet and assistant activity is enabled.</p><a class="button" href="{% url 'dashboard' %}">Open wallet</a></section>
+{% endif %}
+{% endblock %}

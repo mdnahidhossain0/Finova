@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Security events · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'operations:index' %}"><span aria-hidden="true">←</span> Operations</a>
+<header class="page-header">
+  <div><p class="eyebrow">Operations</p><h1>Security events</h1><p class="muted">Blocked and abnormal outcomes across the workspace.</p></div>
+</header>
+<section class="panel" aria-label="Security events">
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Outcome</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for event in page %}
+        <tr>
+          <td data-label="Time">{{ event.created_at }}</td>
+          <td data-label="Actor">{{ event.actor.email|default:"System" }}</td>
+          <td data-label="Action">{{ event.action|code_label }}</td>
+          <td data-label="Outcome"><span class="status status-{{ event.outcome|lower }}">{{ event.outcome|code_label }}</span></td>
+          <td data-label="Reason">{{ event.reason_code|code_label }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">No non-success events recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</section>
+{% endblock %}

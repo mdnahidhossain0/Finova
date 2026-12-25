@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Money requests · Finova{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">Payments</p><h1>Money requests</h1></div>
+  <a class="button" href="{% url 'money_requests:create' %}">New request</a>
+</header>
+<div class="content-grid">
+  <section class="panel" aria-labelledby="incoming-heading">
+    <h2 id="incoming-heading">Incoming</h2>
+    {% if incoming %}<ul class="item-list">{% for item in incoming %}{% include "partials/money_request_item.html" with person=item.requester %}{% endfor %}</ul>{% else %}<p class="empty">No incoming requests.</p>{% endif %}
+  </section>
+  <section class="panel" aria-labelledby="outgoing-heading">
+    <h2 id="outgoing-heading">Outgoing</h2>
+    {% if outgoing %}<ul class="item-list">{% for item in outgoing %}{% include "partials/money_request_item.html" with person=item.payer %}{% endfor %}</ul>{% else %}<p class="empty">No outgoing requests.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

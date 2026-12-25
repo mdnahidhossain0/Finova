@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ partner_app.name }} · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'assistant:apps' %}"><span aria-hidden="true">←</span> Connected apps</a>
+<header class="partner-app-hero">
+  <span class="partner-app-icon partner-app-icon-large" aria-hidden="true">{{ partner_app.name|first|upper }}</span>
+  <div>
+    <p class="eyebrow">{{ partner_app.category|default:"Partner app" }}</p>
+    <h1>{{ partner_app.name }}</h1>
+    <p class="muted">{{ partner_app.description }}</p>
+  </div>
+  <span class="status {% if partner_app.purchase_enabled %}status-ready{% endif %}">{% if partner_app.purchase_enabled %}Purchase connection active{% else %}Catalog only{% endif %}</span>
+</header>
+
+<div class="section-heading"><h2>Available products</h2><span class="muted">Checkout stays inside Finova</span></div>
+<section class="partner-product-grid">
+  {% for item in products %}
+  <article class="panel partner-product-card">
+    <div><p class="eyebrow">{{ item.currency }}</p><h2>{{ item.title }}</h2><p class="muted">{{ item.variant|default:"Standard" }}</p></div>
+    <p class="partner-product-price"><strong>{{ item.display_price }}</strong></p>
+    {% if partner_app.purchase_enabled %}
+    <form method="post" action="{% url 'shopping:proposal_create' item.id %}" class="partner-buy-form">
+      {% csrf_token %}
+      <label>Quantity <input name="quantity" type="number" min="1" max="100" value="1" required></label>
+      <button type="submit">Review purchase</button>
+    </form>
+    {% else %}
+    <p class="notice warning">Purchasing will activate after the partner API passes production review.</p>
+    {% endif %}
+  </article>
+  {% empty %}
+  <div class="panel partner-app-empty"><h2>No products available</h2><p class="muted">The administrator has connected this partner, but its approved catalog is not available yet.</p></div>
+  {% endfor %}
+</section>
+
+<section class="privacy-note" aria-label="Partner purchase safety">
+  <span class="privacy-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.6 2.9 8.4 7 10 4.1-1.6 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+  <span><strong>You stay in control</strong><small>Review the exact item, quantity, price, and seller before approval. The assistant cannot approve or pay for an order.</small></span>
+</section>
+{% endblock %}

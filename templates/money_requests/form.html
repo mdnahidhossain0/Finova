@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Request funds · Finova{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'money_requests:receive' %}"><span aria-hidden="true">←</span> Receive options</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Payment request</p>
+    <h1>Request USDT privately</h1>
+    <p class="muted">Request USDT with the payer's transfer key. Their email stays private, and they must accept before any balance moves.</p>
+  </div>
+</header>
+<section class="panel panel-narrow" aria-label="Request details">
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit">Send request</button>
+  </form>
+</section>
+{% endblock %}

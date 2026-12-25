@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Wallet Overview · Finova{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Private wallet</p>
+    <h1>Wallet Overview</h1>
+    <p class="muted">Send and receive USDT, and transfer to other Finova users.</p>
+  </div>
+  <div class="quick-actions">
+    <a class="button" href="{% url 'wallet:send' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      Send USDT
+    </a>
+    <a class="button button-secondary" href="{% url 'money_requests:receive' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      Receive USDT
+    </a>
+  </div>
+</header>
+
+{% if not user.is_verified %}
+<section class="notice warning" role="status">
+  <strong>Email verification required.</strong> Financial actions remain locked.
+  <form method="post" action="{% url 'accounts:send_verification' %}">{% csrf_token %}<button class="chip" type="submit">Send verification email</button></form>
+</section>
+{% endif %}
+
+<section class="wallet-hero" aria-labelledby="balances-heading">
+  <div class="wallet-hero-balance">
+    <div class="section-heading">
+      <h2 id="balances-heading">USDT balance</h2>
+      <a class="text-link" href="{% url 'wallet:ledger' %}">View ledger</a>
+    </div>
+    <p class="wallet-hero-amount"><strong>{{ wallet.balance_minor|minor_amount }}</strong> <span>USDT</span></p>
+    {% include "partials/fx_estimate.html" with amount_minor=wallet.balance_minor %}
+    <dl class="wallet-hero-split">
+      <div><dt>Available</dt><dd>{{ available_minor|minor_amount }} USDT</dd></div>
+      <div><dt>Reserved</dt><dd>{{ wallet.reserved_minor|minor_amount }} USDT</dd></div>
+    </dl>
+  </div>
+  <div class="wallet-hero-key">
+    <h3>Your transfer key</h3>
+    <p class="muted">Share this key to receive USDT from another Finova user.</p>
+    <code class="transfer-key">{{ user.transfer_key }}</code>
+    <button class="copy-button button-secondary" type="button" data-copy="{{ user.transfer_key }}">Copy key</button>
+  </div>
+</section>
+
+{% if legacy_wallets %}
+<section class="panel legacy-balances" aria-labelledby="legacy-heading">
+  <h2 id="legacy-heading">Older balances</h2>
+  <p class="muted">These balances are read-only. They cannot be sent or received in the wallet.</p>
+  <dl class="review-list">
+    {% for item in legacy_wallets %}
+    <div><dt>{{ item.currency }}</dt><dd>{{ item.balance_minor|minor_amount }}{% if item.reserved_minor %} · {{ item.reserved_minor|minor_amount }} reserved{% endif %}{% with usd=item|legacy_usd %}{% if usd %} <small class="muted">about {{ usd }}</small>{% endif %}{% endwith %}</dd></div>
+    {% endfor %}
+  </dl>
+</section>
+{% endif %}
+
+<div class="content-grid">
+  <section class="panel" aria-labelledby="incoming-heading">
+    <h2 id="incoming-heading">Incoming requests</h2>
+    {% if incoming %}
+    <ul class="item-list">
+      {% for item in incoming %}{% include "partials/money_request_item.html" with person=item.requester %}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No incoming requests. Requests other users send you will appear here.</p>
+    {% endif %}
+  </section>
+  <section class="panel" aria-labelledby="outgoing-heading">
+    <div class="section-heading">
+      <h2 id="outgoing-heading">Outgoing requests</h2>
+      <a class="text-link" href="{% url 'money_requests:create' %}">New request</a>
+    </div>
+    {% if outgoing %}
+    <ul class="item-list">
+      {% for item in outgoing %}{% include "partials/money_request_item.html" with person=item.payer %}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No outgoing requests yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% include "partials/fx_attribution.html" %}
+{% endblock %}

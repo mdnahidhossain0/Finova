@@ -1,0 +1,308 @@
+/* Chat management (star, rename, delete) and voice input for the assistant.
+   Loaded only on assistant pages. */
+
+/* ---------- Chat list groups ---------- */
+
+.conversation-group { display: grid; gap: .6rem; margin-top: 1.25rem; }
+
+.conversation-group-heading {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.conversation-group-heading svg {
+  width: .95rem;
+  height: .95rem;
+  fill: #e5a50a;
+  stroke: none;
+}
+
+.conversation-item-row .conversation-item { padding-right: 6.75rem; }
+
+/* Lift the row whose menu is open above the rows after it, so the menu
+   isn't painted underneath them. */
+.conversation-item-row:has(.chat-menu[open]),
+.conversation-item-row:focus-within { z-index: 30; }
+
+.conversation-item-row > .chat-actions {
+  position: absolute;
+  top: 50%;
+  right: .35rem;
+  transform: translateY(-50%);
+}
+
+/* ---------- Star + menu buttons ---------- */
+
+.chat-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+}
+
+.chat-star-form { margin: 0; }
+
+.chat-action-button {
+  display: grid;
+  place-items: center;
+  width: var(--tap, 2.75rem);
+  height: var(--tap, 2.75rem);
+  min-height: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  cursor: pointer;
+  list-style: none;
+  transition: color .15s, background-color .15s, border-color .15s;
+}
+
+.chat-action-button::-webkit-details-marker { display: none; }
+
+.chat-action-button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chat-menu summary svg circle { fill: currentColor; stroke: none; }
+
+.chat-action-button:hover,
+.chat-action-button:focus-visible,
+.chat-menu[open] > summary {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  transform: none;
+  filter: none;
+}
+
+.chat-star.is-starred { color: #e5a50a; }
+.chat-star.is-starred svg { fill: currentColor; }
+.chat-star:hover svg { fill: color-mix(in srgb, #e5a50a 35%, transparent); }
+.chat-star.is-starred:hover svg { fill: currentColor; }
+
+/* ---------- More menu ---------- */
+
+.chat-menu { position: relative; }
+
+.chat-menu-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + .3rem);
+  right: 0;
+  display: grid;
+  min-width: 11rem;
+  padding: .3rem;
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  background: var(--surface);
+  box-shadow: 0 16px 40px rgba(0,0,0,.18);
+  animation: chat-menu-in .14s ease-out;
+}
+
+.chat-menu-item {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: var(--tap, 2.75rem);
+  padding: 0 .75rem;
+  border-radius: .45rem;
+  color: var(--text);
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.chat-menu-item svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chat-menu-item:hover,
+.chat-menu-item:focus-visible { background: var(--surface-2); }
+
+.chat-menu-danger { color: var(--danger); }
+.chat-menu-danger:hover,
+.chat-menu-danger:focus-visible { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+@keyframes chat-menu-in {
+  from { opacity: 0; transform: translateY(-.25rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Inline rename (added by assistant-chat.js) ---------- */
+
+.chat-rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  margin: 0;
+}
+
+.chat-rename-form input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font: inherit;
+  font-weight: 700;
+}
+
+.chat-rename-form button { min-height: 2.5rem; padding: .45rem .85rem; }
+.chat-rename-error { flex-basis: 100%; margin: 0; color: var(--danger); font-size: .82rem; font-weight: 600; }
+
+.conversation-item-row.is-renaming .conversation-item { display: none; }
+.conversation-item-row.is-renaming > .chat-actions { display: none; }
+.conversation-item-row .chat-rename-form {
+  padding: .6rem;
+  border: 1px solid var(--accent);
+  border-radius: .5rem;
+  background: var(--surface);
+}
+
+.chat-header h1.is-renaming { display: none; }
+.chat-header .chat-rename-form { margin: .25rem 0 .5rem; }
+
+/* ---------- Detail header ---------- */
+
+.chat-header-top > .chat-actions { margin-right: -.4rem; }
+
+/* ---------- Voice input ---------- */
+
+.voice-scope { flex-shrink: 0; }
+
+.voice-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.8rem;
+  height: 2.8rem;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.voice-button[hidden] { display: none; }
+
+.voice-button svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.voice-button:hover,
+.voice-button:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  color: var(--text);
+  transform: none;
+  filter: none;
+}
+
+.voice-button[aria-pressed="true"] {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+  animation: voice-pulse 1.4s ease-out infinite;
+}
+
+@keyframes voice-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 45%, transparent); }
+  100% { box-shadow: 0 0 0 .7rem transparent; }
+}
+
+.voice-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  flex-shrink: 0;
+  margin: 0 0 .4rem;
+  font-size: .82rem;
+}
+
+.voice-panel[hidden] { display: none; }
+
+.voice-status {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.voice-status.is-error { color: var(--danger); }
+.voice-status.is-live { color: var(--text); }
+
+.voice-help { position: relative; }
+
+.voice-help summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-help[open] {
+  flex-basis: 100%;
+  padding: .6rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--surface);
+}
+
+.voice-help ul { margin: .4rem 0; padding-left: 1.1rem; }
+.voice-help li { margin: .15rem 0; }
+.voice-help .muted { margin: .3rem 0 0; font-size: .78rem; }
+
+/* Phones: message box on its own row, mic + send side by side below it. */
+@media (max-width: 35rem) {
+  .voice-scope .chat-input-bar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: stretch;
+  }
+
+  .voice-scope .chat-input-bar textarea { grid-column: 1 / -1; }
+  .voice-scope .chat-input-bar .voice-button[hidden] + button { grid-column: 1 / -1; }
+  .voice-scope .chat-input-bar button[type="submit"] { width: 100%; }
+  .voice-scope .chat-input-bar .voice-button { width: 3rem; height: auto; min-height: 2.8rem; }
+
+  .conversation-item-row .conversation-item { padding-right: 6.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-menu-panel,
+  .voice-button[aria-pressed="true"] { animation: none; }
+  .chat-action-button { transition: none; }
+}

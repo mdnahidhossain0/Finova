@@ -1,0 +1,2657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentWallet: User Assistant, Wallet & Django Admin</title>
+  <style>
+    :root {
+      --surface-window: #090d14;
+      --surface-panel: #0f1520;
+      --surface-card: #151d2c;
+      --surface-input: #0b111a;
+      --surface-hover: #1c273a;
+      --surface-selected: #22324b;
+      --surface-muted: #162130;
+      
+      --border-subtle: #212d3e;
+      --border-strong: #31425c;
+      --border-focus: #14b8a6;
+      
+      --accent-primary: #0d9488;
+      --accent-hover: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --accent-glow: rgba(20, 184, 166, 0.3);
+      
+      --brand-blue: #2563eb;
+      --brand-blue-soft: rgba(37, 99, 235, 0.15);
+      --warning-primary: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.15);
+      --danger-primary: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.15);
+      --info-primary: #0284c7;
+      --info-soft: rgba(2, 132, 199, 0.15);
+      
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --text-inverse: #090d14;
+      
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--surface-window);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Topbar Header */
+    .topbar {
+      height: 52px;
+      background: var(--surface-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--brand-blue), var(--accent-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .role-switcher-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface-input);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .role-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .role-btn.active {
+      background: var(--surface-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-strong);
+    }
+
+    .user-profile-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 52px);
+      overflow: hidden;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 235px;
+      background: var(--surface-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 1.15rem 1rem 0.45rem 1rem;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 0.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--surface-card);
+      color: var(--accent-hover);
+      border-color: var(--border-subtle);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Workspace Content Area */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--surface-window);
+      padding: 1.5rem 2rem;
+      position: relative;
+    }
+
+    .view-container {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .view-container.active {
+      display: block;
+    }
+
+    .view-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+    }
+
+    .view-title-group h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      margin-bottom: 3px;
+    }
+
+    .view-title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-card);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-focus);
+    }
+
+    .btn-warning {
+      background: var(--warning-soft);
+      border-color: var(--warning-primary);
+      color: var(--warning-primary);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-primary);
+      color: var(--danger-primary);
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 5px;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Metric Cards Grid */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .metric-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+    }
+
+    .metric-subtext {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    /* Panels & Tables */
+    .panel {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .badge-success {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+    }
+
+    .badge-warning {
+      background: var(--warning-soft);
+      color: var(--warning-primary);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+    }
+
+    .badge-danger {
+      background: var(--danger-soft);
+      color: var(--danger-primary);
+      border: 1px solid rgba(225, 29, 72, 0.3);
+    }
+
+    .badge-info {
+      background: var(--info-soft);
+      color: var(--info-primary);
+      border: 1px solid rgba(2, 132, 199, 0.3);
+    }
+
+    /* Data Tables */
+    .data-table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--surface-input);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+      background: var(--surface-hover);
+    }
+
+    .num-col {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Inputs & Custom Select (custom-ui.md) */
+    .input-control {
+      background: var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      padding: 7px 10px;
+      outline: none;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+
+    .input-control:hover {
+      border-color: var(--border-strong);
+    }
+
+    .input-control:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .input-group-icon {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-group-icon svg {
+      position: absolute;
+      left: 10px;
+      width: 15px;
+      height: 15px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .input-group-icon .input-control {
+      padding-left: 32px;
+    }
+
+    .custom-select-wrap {
+      position: relative;
+      user-select: none;
+      width: 100%;
+    }
+
+    .custom-select-trigger {
+      background: var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .custom-select-trigger:hover {
+      border-color: var(--border-strong);
+    }
+
+    .custom-select-trigger:focus,
+    .custom-select-wrap.open .custom-select-trigger {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .custom-select-options {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      display: none;
+      overflow: hidden;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .custom-select-wrap.open .custom-select-options {
+      display: block;
+    }
+
+    .custom-select-option {
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .custom-select-option:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .custom-select-option.selected {
+      background: var(--surface-selected);
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    /* Ultra-Realistic AI Assistant Chat Layout */
+    .assistant-workspace-layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 1.25rem;
+      height: 740px;
+    }
+
+    .assistant-policy-sidebar {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+    }
+
+    .assistant-chat-main {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      scroll-behavior: smooth;
+    }
+
+    .message-row {
+      display: flex;
+      gap: 10px;
+      max-width: 88%;
+      animation: msgFadeIn 0.2s ease-out;
+    }
+
+    @keyframes msgFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .message-avatar.user-av {
+      background: var(--brand-blue);
+    }
+
+    .message-avatar.agent-av {
+      background: linear-gradient(135deg, var(--brand-blue), var(--accent-primary));
+    }
+
+    .message-bubble {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: 13px;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .message-row.user .message-bubble {
+      background: var(--surface-selected);
+      border-color: var(--border-strong);
+    }
+
+    /* Typing Animation Indicator */
+    .typing-bubble {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      width: fit-content;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-hover);
+      animation: blink 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Clarification Prompt Component */
+    .clarification-card {
+      background: var(--surface-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clarification-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warning-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clarification-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .clarification-chip {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 550;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clarification-chip:hover {
+      border-color: var(--accent-hover);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    /* Budget Estimate Card Component */
+    .budget-estimate-card {
+      background: var(--surface-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .estimate-range-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .estimate-tier-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .estimate-tier-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .estimate-tier-val.typical {
+      color: var(--accent-hover);
+      font-size: 18px;
+    }
+
+    .line-items-table {
+      width: 100%;
+      font-size: 12px;
+      border-collapse: collapse;
+    }
+
+    .line-items-table th {
+      color: var(--text-dim);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 5px 0;
+      text-align: left;
+    }
+
+    .line-items-table td {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    /* Product Proposal Component */
+    .product-proposal-card {
+      background: var(--surface-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .proposal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .proposal-price-tag {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-hover);
+      font-family: var(--font-mono);
+    }
+
+    .fingerprint-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      background: var(--surface-panel);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      word-break: break-all;
+    }
+
+    /* Shortfall In-Chat Funding Box */
+    .shortfall-box {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-primary);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-fund-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .fund-chip-btn {
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fund-chip-btn:hover {
+      border-color: var(--accent-hover);
+      color: var(--accent-hover);
+    }
+
+    .chat-input-bar {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      padding: 0 1.25rem 0.75rem;
+      overflow-x: auto;
+    }
+
+    .prompt-chip {
+      background: var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--border-focus);
+      color: var(--text-primary);
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      padding: 4px;
+      border-radius: 4px;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      padding: 0.85rem 1.25rem;
+      background: var(--surface-input);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    /* Non-blocking Toast Feedback (UI_GUIDELINES.md) */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--text-primary);
+      font-size: 13px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 280px;
+      max-width: 400px;
+      pointer-events: auto;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-item.success { border-left: 3px solid var(--accent-primary); }
+    .toast-item.warning { border-left: 3px solid var(--warning-primary); }
+    .toast-item.danger { border-left: 3px solid var(--danger-primary); }
+    .toast-item.info { border-left: 3px solid var(--info-primary); }
+
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .text-dim { color: var(--text-dim); }
+    .text-muted { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- Non-Blocking Feedback Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Topbar Header -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 2a10 10 0 0 0-10 10c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
+        </svg>
+      </div>
+      <span class="brand-title">AgentWallet</span>
+      <span class="brand-tag">Research MVP</span>
+    </div>
+
+    <!-- Role Switcher -->
+    <div class="role-switcher-container">
+      <button class="role-btn active" id="btn-role-user" onclick="switchRole('user')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/>
+        </svg>
+        User Workspace
+      </button>
+      <button class="role-btn" id="btn-role-admin" onclick="switchRole('admin')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.5h-2v-2h2zm0-4.5h-2V7h2z"/>
+          <path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>
+        </svg>
+        Django Admin (Staff)
+      </button>
+    </div>
+
+    <!-- Authenticated Identity -->
+    <div class="user-profile-badge">
+      <div class="avatar-circle" id="user-avatar-text">AD</div>
+      <div style="display:flex; flex-direction:column; line-height: 1.2;">
+        <span style="font-weight:600; color:var(--text-primary);" id="user-email-text">alex.dev@agentwallet.internal</span>
+        <span style="font-size:11px; color:var(--text-dim);" id="user-role-label">Platform User</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+
+      <!-- Streamlined User Navigation (Exact 3 items requested by user) -->
+      <div id="user-nav-group">
+        <div class="nav-group-label">Workspace</div>
+        <nav class="sidebar-nav">
+          <a class="nav-item active" onclick="showView('user-assistant')" id="nav-user-assistant">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            AI Assistant
+          </a>
+          <a class="nav-item" onclick="showView('user-wallet')" id="nav-user-wallet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+            </svg>
+            Wallet Overview
+          </a>
+        </nav>
+
+        <div class="nav-group-label">Account</div>
+        <nav class="sidebar-nav">
+          <a class="nav-item" onclick="showView('user-settings')" id="nav-user-settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            Settings
+          </a>
+        </nav>
+      </div>
+
+      <!-- Admin Navigation Group (Comprehensive Django Admin Access) -->
+      <div id="admin-nav-group" style="display:none;">
+        <div class="nav-group-label">Django Administration</div>
+        <nav class="sidebar-nav">
+          <a class="nav-item active" onclick="showView('admin-hub')" id="nav-admin-hub">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            All Registered Models
+          </a>
+          <a class="nav-item" onclick="showView('admin-wallets')" id="nav-admin-wallets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+            </svg>
+            Wallets & Ledgers
+          </a>
+          <a class="nav-item" onclick="showView('admin-agentguard')" id="nav-admin-agentguard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            AgentGuard Tasks
+          </a>
+          <a class="nav-item" onclick="showView('admin-conversations')" id="nav-admin-conversations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            Assistant Logs
+          </a>
+          <a class="nav-item" onclick="showView('admin-audit')" id="nav-admin-audit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Security Audit Trail
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>Engine: Django 5.x Monolith</span>
+        <span>Verified Admin Models Active</span>
+      </div>
+    </aside>
+
+    <!-- Content Workspace -->
+    <main class="content-area">
+
+      <!-- ============================================== -->
+      <!-- SCREEN 1: AI ASSISTANT (Ultra-Realistic Chat) -->
+      <!-- ============================================== -->
+      <section class="view-container active" id="view-user-assistant">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>AI Assistant</h1>
+            <p>Unified conversational assistant for requirements gathering, budget estimation, project scoping, and verified checkout.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="toggleLowBalanceMode()">
+              <span id="label-low-bal-mode">&rarr; Balance Mode: Normal ($2,435.50)</span>
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="resetConversation()">
+              &rarr; Clear Chat
+            </button>
+          </div>
+        </div>
+
+        <div class="assistant-workspace-layout">
+
+          <!-- AgentGuard Policy Sidebar -->
+          <aside class="assistant-policy-sidebar">
+            <div>
+              <div style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">
+                AgentGuard Protection Active
+              </div>
+              <div style="background:var(--surface-card); border:1px solid var(--border-subtle); border-radius:6px; padding:10px;">
+                <div style="font-weight:600; font-size:12px; margin-bottom:3px; color:var(--text-primary);">Policy Rule: #POL-GATEWAY-2026</div>
+                <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+                  Deterministic spend gates and injection protection.
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>Single Transaction Limit</label>
+              <div style="font-family:var(--font-mono); font-size:14px; font-weight:700; color:var(--accent-hover);">$50.00 USD</div>
+            </div>
+
+            <div class="form-field">
+              <label>Daily Spending Cap</label>
+              <div style="font-family:var(--font-mono); font-size:14px; font-weight:700; color:var(--text-primary);">$150.00 USD</div>
+            </div>
+
+            <div class="form-field">
+              <label>Current Balance Reservation</label>
+              <div style="font-family:var(--font-mono); font-size:13px; color:var(--warning-primary); font-weight:600;" id="sidebar-reserved-amount">$14.50 USD Reserved</div>
+            </div>
+
+            <div class="form-field">
+              <label>Allowed Tool Access</label>
+              <div style="display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--text-muted);">
+                <span class="badge badge-info">&rarr; catalog_lookup</span>
+                <span class="badge badge-info">&rarr; budget_estimator</span>
+                <span class="badge badge-info">&rarr; atomic_ledger_reserve</span>
+                <span class="badge badge-info">&rarr; merchant_direct_link</span>
+              </div>
+            </div>
+
+            <div style="margin-top:auto; font-size:11px; color:var(--text-dim); border-top:1px solid var(--border-subtle); padding-top:10px;">
+              Untrusted Web Content Shield: Active (Sanitized tools)
+            </div>
+          </aside>
+
+          <!-- Chat Execution Area -->
+          <div class="assistant-chat-main">
+            <div class="chat-messages-container" id="chat-messages-stream">
+
+              <!-- Initial Welcome Message -->
+              <div class="message-row">
+                <div class="message-avatar agent-av">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div class="message-bubble">
+                  <div>Hi! What would you like to buy, plan, compare, or budget for? I can help you research products, estimate custom costs, or complete purchases within policy limits.</div>
+                  <div class="text-dim" style="font-size:11px;">AgentGuard Guardrails active: Purchases up to $50.00 USD are checked before execution.</div>
+                </div>
+              </div>
+
+              <!-- Interactive Clarification & Budget Scenario -->
+              <div class="message-row user">
+                <div class="message-avatar user-av">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/></svg>
+                </div>
+                <div class="message-bubble">
+                  <div>How much would it cost to make a 3D sign for my business?</div>
+                </div>
+              </div>
+
+              <div class="message-row" id="clarification-turn-row">
+                <div class="message-avatar agent-av">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div class="message-bubble">
+                  <div>To give you an accurate market cost projection, I need to clarify the form factor:</div>
+
+                  <div class="clarification-card">
+                    <div class="clarification-title">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Requirement Clarification
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted);">
+                      Did you mean a physical illuminated storefront sign, or a digital 3D-rendered model asset?
+                    </div>
+                    <div class="clarification-options">
+                      <button class="clarification-chip" onclick="selectClarificationOption('physical')">
+                        &rarr; Physical Storefront Sign
+                      </button>
+                      <button class="clarification-chip" onclick="selectClarificationOption('digital')">
+                        &rarr; Digital 3D Rendered Model
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="dynamic-clarification-result"></div>
+                </div>
+              </div>
+
+              <!-- Interactive E-Commerce Proposal Scenario -->
+              <div class="message-row user">
+                <div class="message-avatar user-av">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/></svg>
+                </div>
+                <div class="message-bubble">
+                  <div>I need running shoes under $15 in size 10.</div>
+                </div>
+              </div>
+
+              <div class="message-row">
+                <div class="message-avatar agent-av">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div class="message-bubble">
+                  <div>Found 1 verified catalog item within your $15.00 limit and AgentGuard spending policy:</div>
+
+                  <div class="product-proposal-card">
+                    <div class="proposal-header">
+                      <div>
+                        <h4 style="font-size:14px; font-weight:700; color:var(--text-primary);">AeroSprint Lightweight Trainers (Size 10)</h4>
+                        <span style="font-size:12px; color:var(--text-muted);">Merchant: Apex Sporting Goods Direct (SKU: RUN-SHOE-10)</span>
+                      </div>
+                      <div class="proposal-price-tag">$14.50 USD</div>
+                    </div>
+
+                    <div class="fingerprint-pill">
+                      <span>Proposal Fingerprint:</span>
+                      <span>sha256:7ca82bf1094df8217ec882194b0</span>
+                    </div>
+
+                    <div style="font-size:12px; color:var(--text-muted);">
+                      Condition: Brand New - In Stock - Automated checkout supported. Funds will be reserved from your available balance.
+                    </div>
+
+                    <div class="flex-between" style="margin-top:4px;">
+                      <span class="badge badge-success">&rarr; Policy Passed ($14.50 &le; $50.00 Limit)</span>
+                      <button class="btn btn-primary btn-sm" id="btn-confirm-purchase" onclick="executePurchaseConfirmation()">
+                        &rarr; Confirm Purchase ($14.50)
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Shortfall & Order Outcome Area -->
+                  <div id="purchase-status-injection"></div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Dynamic Typing Indicator -->
+            <div style="padding: 0 1.25rem 0.5rem;" id="typing-indicator-wrap">
+              <div class="typing-bubble" id="typing-bubble">
+                <div class="typing-dots">
+                  <span></span><span></span><span></span>
+                </div>
+                <span id="typing-text">AI Assistant is evaluating requirements and policy...</span>
+              </div>
+            </div>
+
+            <!-- Quick Action Prompts -->
+            <div class="quick-prompts">
+              <span class="prompt-chip" onclick="fillAndSend('Find lightweight running shoes under $15')">&rarr; Shoes under $15</span>
+              <span class="prompt-chip" onclick="fillAndSend('How much would it cost to make a physical 3D sign?')">&rarr; 3D Sign Budget Estimate</span>
+              <span class="prompt-chip" onclick="fillAndSend('What budget do I need to build a SaaS web application?')">&rarr; Website Budget Estimate</span>
+              <span class="prompt-chip" onclick="fillAndSend('Help me plan parts for a $1,200 gaming PC')">&rarr; PC Build Plan</span>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="chat-input-bar">
+              <div class="input-group-icon" style="flex:1;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" class="input-control" id="assistant-input-box" placeholder="Ask for products, cost estimates, or project plans..." onkeydown="if(event.key==='Enter') sendAssistantMessage()">
+              </div>
+              <button class="btn btn-primary" onclick="sendAssistantMessage()">
+                &rarr; Send Request
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- SCREEN 2: WALLET OVERVIEW (User Dashboard) -->
+      <!-- ============================================== -->
+      <section class="view-container" id="view-user-wallet">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>Wallet Overview</h1>
+            <p>Available vs. reserved balances, simulated provider deposits, and double-entry ledger history.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="openModal('modal-transfer')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              &rarr; Send Transfer
+            </button>
+            <button class="btn btn-secondary" onclick="openModal('modal-request')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11v 6"/><path d="M11 15h-8"/><circle cx="12" cy="12" r="10"/></svg>
+              &rarr; Request Money
+            </button>
+            <button class="btn btn-primary" onclick="openModal('modal-topup')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              &rarr; Top Up Balance
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric Balance Cards Grid -->
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">USD Available Balance</span>
+              <span class="metric-badge">Ready to Spend</span>
+            </div>
+            <div class="metric-value" id="disp-avail-usd">$2,435.50</div>
+            <div class="metric-subtext">
+              <span>Reserved: <strong style="color:var(--warning-primary);" id="disp-res-usd">$14.50</strong></span>
+              <span>Total Settled: $1,280.00</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">BDT Available Account</span>
+              <span class="metric-badge">Ready to Spend</span>
+            </div>
+            <div class="metric-value">৳120,500.00</div>
+            <div class="metric-subtext">
+              <span>Reserved: ৳0.00</span>
+              <span>Minor Units: 12050000</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">CNY Available Account</span>
+              <span class="metric-badge">Ready to Spend</span>
+            </div>
+            <div class="metric-value">¥16,800.00</div>
+            <div class="metric-subtext">
+              <span>Reserved: ¥0.00</span>
+              <span>Minor Units: 1680000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attention Item / Incoming Request Banner -->
+        <div class="panel" style="border-left: 3px solid var(--warning-primary);">
+          <div class="flex-between">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="width:32px; height:32px; border-radius:6px; background:var(--warning-soft); color:var(--warning-primary); display:flex; align-items:center; justify-content:center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:650; font-size:13px; color:var(--text-primary);">Incoming Payment Request: $45.00 USD from sam.vendor@agentwallet.internal</div>
+                <div style="font-size:12px; color:var(--text-muted);">Purpose: API Infrastructure Setup Service - Expires in 4 days</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="authorizeIncomingRequest(this)">
+                &rarr; Authorize & Pay
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="this.closest('.panel').remove()">
+                &rarr; Decline
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ledger Transactions Table -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Immutable Double-Entry Ledger
+            </div>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Transaction ID</th>
+                  <th>Entry Category</th>
+                  <th>Currency</th>
+                  <th>Amount</th>
+                  <th>Ledger State</th>
+                </tr>
+              </thead>
+              <tbody id="wallet-ledger-rows">
+                <tr>
+                  <td class="text-muted">Today, 11:42 AM</td>
+                  <td class="num-col" style="font-size:11px;">TXN-90214-B</td>
+                  <td>Simulated Deposit Session (Stripe PSP)</td>
+                  <td>USD</td>
+                  <td class="num-col" style="color:var(--accent-hover); font-weight:700;">+$500.00</td>
+                  <td><span class="badge badge-success">Settled</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Yesterday, 04:15 PM</td>
+                  <td class="num-col" style="font-size:11px;">TXN-88192-A</td>
+                  <td>Assistant Purchase: ProTech USB Receiver</td>
+                  <td>USD</td>
+                  <td class="num-col" style="color:var(--text-primary); font-weight:700;">-$18.20</td>
+                  <td><span class="badge badge-success">Settled</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Oct 11, 09:30 AM</td>
+                  <td class="num-col" style="font-size:11px;">TXN-77490-R</td>
+                  <td>Atomic Balance Reservation (#ORD-7749)</td>
+                  <td>USD</td>
+                  <td class="num-col" style="color:var(--warning-primary); font-weight:700;">-$14.50</td>
+                  <td><span class="badge badge-warning">Reserved</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- SCREEN 3: USER SETTINGS -->
+      <!-- ============================================== -->
+      <section class="view-container" id="view-user-settings">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>Settings & Preferences</h1>
+            <p>Profile information, authentication credentials, and platform configurations.</p>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Account Credentials</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+              <div class="form-field">
+                <label>Registered Email</label>
+                <input type="text" class="input-control" value="alex.dev@agentwallet.internal" readonly>
+              </div>
+              <div class="form-field">
+                <label>Default Currency</label>
+                <div class="custom-select-wrap" id="select-pref-curr">
+                  <div class="custom-select-trigger" onclick="toggleCustomSelect('select-pref-curr')">
+                    <span id="select-pref-curr-label">USD (United States Dollar)</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </div>
+                  <div class="custom-select-options">
+                    <div class="custom-select-option selected" onclick="selectCustomOption('select-pref-curr', 'USD', 'USD (United States Dollar)')">USD (United States Dollar)</div>
+                    <div class="custom-select-option" onclick="selectCustomOption('select-pref-curr', 'BDT', 'BDT (Bangladeshi Taka)')">BDT (Bangladeshi Taka)</div>
+                    <div class="custom-select-option" onclick="selectCustomOption('select-pref-curr', 'CNY', 'CNY (Chinese Yuan)')">CNY (Chinese Yuan)</div>
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-primary" style="margin-top:0.5rem;" onclick="showToast('Preferences saved successfully.', 'success')">
+                &rarr; Save Preferences
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Password Authentication</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+              <div class="form-field">
+                <label>Current Password</label>
+                <input type="password" class="input-control" placeholder="••••••••••••">
+              </div>
+              <div class="form-field">
+                <label>New Password</label>
+                <input type="password" class="input-control" placeholder="••••••••••••">
+              </div>
+              <button class="btn btn-secondary" style="margin-top:0.5rem;" onclick="showToast('Password updated.', 'success')">
+                &rarr; Update Password
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- ADMIN VIEW: FULL DJANGO ADMIN HUB -->
+      <!-- ============================================== -->
+      <section class="view-container" id="view-admin-hub">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>Django Administration</h1>
+            <p>Full administrative access to all registered models across all domains.</p>
+          </div>
+          <div class="header-actions">
+            <a href="/admin/" target="_blank" class="btn btn-primary" onclick="event.preventDefault(); showToast('Navigating to live /admin/ interface.', 'info');">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              &rarr; Open Live Django Admin
+            </a>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:1.25rem;">
+
+          <!-- Category 1: Wallet & Ledger -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Wallet & Financial Ledger</div>
+              <span class="badge badge-info">4 Models</span>
+            </div>
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead><tr><th>Model</th><th>Records</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong>WalletAccount</strong><br><small class="text-dim">Simulated balances & reserves</small></td>
+                    <td class="num-col">6 accounts</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showView('admin-wallets')">&rarr; View Table</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>LedgerTransaction</strong><br><small class="text-dim">Double-entry transaction headers</small></td>
+                    <td class="num-col">24 posted</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showView('admin-wallets')">&rarr; View Table</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>LedgerEntry</strong><br><small class="text-dim">Debit & credit line items</small></td>
+                    <td class="num-col">48 entries</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('LedgerEntry model viewer opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Transfer</strong><br><small class="text-dim">P2P wallet payments</small></td>
+                    <td class="num-col">12 transfers</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('Transfer model viewer opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Category 2: AgentGuard -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">AgentGuard Security & Verification</div>
+              <span class="badge badge-info">5 Models</span>
+            </div>
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead><tr><th>Model</th><th>Records</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong>AgentTask</strong><br><small class="text-dim">Autonomous worker tasks</small></td>
+                    <td class="num-col">8 tasks</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showView('admin-agentguard')">&rarr; View Table</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>TaskPolicyVersion</strong><br><small class="text-dim">Deterministic spend limits</small></td>
+                    <td class="num-col">14 versions</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showView('admin-agentguard')">&rarr; View Table</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>ActionIntent</strong><br><small class="text-dim">Screened financial actions</small></td>
+                    <td class="num-col">32 intents</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('ActionIntent records opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>DeliverableVerificationRun</strong><br><small class="text-dim">Acceptance criteria runs</small></td>
+                    <td class="num-col">6 runs</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('Verification runs opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Category 3: Assistant & Budgets -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Assistant, Budgets & Research</div>
+              <span class="badge badge-info">5 Models</span>
+            </div>
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead><tr><th>Model</th><th>Records</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Conversation</strong><br><small class="text-dim">Assistant chat sessions</small></td>
+                    <td class="num-col">18 sessions</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showView('admin-conversations')">&rarr; View Table</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>BudgetEstimate</strong><br><small class="text-dim">Saved cost projections</small></td>
+                    <td class="num-col">5 estimates</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('BudgetEstimate records opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>ProjectPlan</strong><br><small class="text-dim">Staged deliverables & risks</small></td>
+                    <td class="num-col">3 plans</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('ProjectPlan records opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>ResearchSource</strong><br><small class="text-dim">Web evidence & observed quotes</small></td>
+                    <td class="num-col">15 sources</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('ResearchSource records opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Category 4: Shopping, Money Requests & Audit -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Commerce, Invoices & Audit Trail</div>
+              <span class="badge badge-info">6 Models</span>
+            </div>
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead><tr><th>Model</th><th>Records</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong>CatalogItem</strong><br><small class="text-dim">Seeded supplier inventory</small></td>
+                    <td class="num-col">12 items</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('Catalog inventory opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>MockOrder</strong><br><small class="text-dim">Confirmed merchant orders</small></td>
+                    <td class="num-col">9 orders</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('Orders table opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>MoneyRequest</strong><br><small class="text-dim">Invoices & authorization requests</small></td>
+                    <td class="num-col">7 requests</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showToast('MoneyRequest table opened.', 'info')">&rarr; View</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>AuditEvent</strong><br><small class="text-dim">Cryptographic security log</small></td>
+                    <td class="num-col">142 events</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="showView('admin-audit')">&rarr; View Table</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ADMIN SUB-VIEW 1: WALLETS TABLE -->
+      <section class="view-container" id="view-admin-wallets">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>WalletAccounts & Balances</h1>
+            <p>Django Admin model viewer: apps.wallet.models.WalletAccount</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="showView('admin-hub')">&rarr; Back to Admin Hub</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-admin-fund')">&rarr; Fund Account</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Owner Email</th>
+                  <th>Currency</th>
+                  <th>Available Balance</th>
+                  <th>Reserved Amount</th>
+                  <th>Active</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>alex.dev@agentwallet.internal</strong></td>
+                  <td>USD</td>
+                  <td class="num-col" id="admin-alex-usd-bal">$2,435.50</td>
+                  <td class="num-col" id="admin-alex-usd-res">$14.50</td>
+                  <td><span class="badge badge-success">True</span></td>
+                  <td><button class="btn btn-secondary btn-sm" onclick="populateAdminFundModal('alex.dev@agentwallet.internal')">&rarr; Issue Funds</button></td>
+                </tr>
+                <tr>
+                  <td><strong>alex.dev@agentwallet.internal</strong></td>
+                  <td>BDT</td>
+                  <td class="num-col">৳120,500.00</td>
+                  <td class="num-col">৳0.00</td>
+                  <td><span class="badge badge-success">True</span></td>
+                  <td><button class="btn btn-secondary btn-sm" onclick="populateAdminFundModal('alex.dev@agentwallet.internal')">&rarr; Issue Funds</button></td>
+                </tr>
+                <tr>
+                  <td><strong>sam.vendor@agentwallet.internal</strong></td>
+                  <td>USD</td>
+                  <td class="num-col">$890.00</td>
+                  <td class="num-col">$0.00</td>
+                  <td><span class="badge badge-success">True</span></td>
+                  <td><button class="btn btn-secondary btn-sm" onclick="populateAdminFundModal('sam.vendor@agentwallet.internal')">&rarr; Issue Funds</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN SUB-VIEW 2: AGENTGUARD TASKS -->
+      <section class="view-container" id="view-admin-agentguard">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>AgentGuard Tasks & Policies</h1>
+            <p>Django Admin model viewer: apps.agentguard.models.AgentTask</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="showView('admin-hub')">&rarr; Back to Admin Hub</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Task Title</th>
+                  <th>Owner</th>
+                  <th>Worker</th>
+                  <th>Status</th>
+                  <th>Deadline</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Web Data Extraction Automation</strong></td>
+                  <td>alex.dev</td>
+                  <td>robot.worker</td>
+                  <td><span class="badge badge-warning">SUBMITTED</span></td>
+                  <td class="text-muted">Oct 20, 2026</td>
+                  <td style="display:flex; gap:6px;">
+                    <button class="btn btn-primary btn-sm" onclick="showToast('Verification executed: Approved.', 'success')">&rarr; Verify</button>
+                    <button class="btn btn-secondary btn-sm" onclick="showToast('Dispute opened.', 'warning')">&rarr; Dispute</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN SUB-VIEW 3: CONVERSATIONS -->
+      <section class="view-container" id="view-admin-conversations">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>Assistant Conversations</h1>
+            <p>Django Admin model viewer: apps.assistant.models.Conversation</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="showView('admin-hub')">&rarr; Back to Admin Hub</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Conversation Title</th>
+                  <th>Owner</th>
+                  <th>Intent</th>
+                  <th>Status</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Running shoes under $15 in size 10</strong></td>
+                  <td>alex.dev</td>
+                  <td><span class="badge badge-info">PURCHASE</span></td>
+                  <td><span class="badge badge-success">ACTIVE</span></td>
+                  <td class="text-muted">Just now</td>
+                </tr>
+                <tr>
+                  <td><strong>3D sign business cost projection</strong></td>
+                  <td>alex.dev</td>
+                  <td><span class="badge badge-info">BUDGET</span></td>
+                  <td><span class="badge badge-success">ACTIVE</span></td>
+                  <td class="text-muted">Today, 11:20 AM</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN SUB-VIEW 4: AUDIT LOGS -->
+      <section class="view-container" id="view-admin-audit">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>Security Audit Events</h1>
+            <p>Django Admin model viewer: apps.audit.models.AuditEvent (Read-Only)</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="showView('admin-hub')">&rarr; Back to Admin Hub</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Action</th>
+                  <th>Actor</th>
+                  <th>Outcome</th>
+                  <th>Reason Code</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-muted">Just now</td>
+                  <td>Purchase Proposal Check</td>
+                  <td>alex.dev</td>
+                  <td><span class="badge badge-success">ALLOWED</span></td>
+                  <td class="num-col">POL_PASS_UNDER_SPEND_CAP</td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Yesterday</td>
+                  <td>Untrusted HTML Sanitization</td>
+                  <td>System Gateway</td>
+                  <td><span class="badge badge-danger">BLOCKED</span></td>
+                  <td class="num-col">UNTRUSTED_INSTRUCTION_ISOLATION</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="modal-topup">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Top Up Platform Wallet Balance</h3>
+        <button class="modal-close" onclick="closeModal('modal-topup')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>Target Currency</label>
+          <div class="custom-select-wrap" id="select-topup-curr">
+            <div class="custom-select-trigger" onclick="toggleCustomSelect('select-topup-curr')">
+              <span id="select-topup-curr-label">USD (United States Dollar)</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="custom-select-options">
+              <div class="custom-select-option selected" onclick="selectCustomOption('select-topup-curr', 'USD', 'USD (United States Dollar)')">USD (United States Dollar)</div>
+              <div class="custom-select-option" onclick="selectCustomOption('select-topup-curr', 'BDT', 'BDT (Bangladeshi Taka)')">BDT (Bangladeshi Taka)</div>
+              <div class="custom-select-option" onclick="selectCustomOption('select-topup-curr', 'CNY', 'CNY (Chinese Yuan)')">CNY (Chinese Yuan)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Top Up Amount</label>
+          <input type="number" class="input-control" id="topup-amount-input" value="100.00" step="10.00">
+        </div>
+
+        <div class="form-field">
+          <label>Supported Payment Source (Simulated)</label>
+          <div class="custom-select-wrap" id="select-topup-source">
+            <div class="custom-select-trigger" onclick="toggleCustomSelect('select-topup-source')">
+              <span id="select-topup-source-label">Bank ACH Direct Debit (*8821)</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="custom-select-options">
+              <div class="custom-select-option selected" onclick="selectCustomOption('select-topup-source', 'BANK', 'Bank ACH Direct Debit (*8821)')">Bank ACH Direct Debit (*8821)</div>
+              <div class="custom-select-option" onclick="selectCustomOption('select-topup-source', 'CARD', 'Credit / Debit Card (*1044)')">Credit / Debit Card (*1044)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-topup')">&rarr; Cancel</button>
+        <button class="btn btn-primary" onclick="confirmTopUpAction()">&rarr; Confirm Deposit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-transfer">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Send Wallet Transfer</h3>
+        <button class="modal-close" onclick="closeModal('modal-transfer')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>Recipient Email</label>
+          <input type="email" class="input-control" placeholder="colleague@agentwallet.internal">
+        </div>
+        <div class="form-field">
+          <label>Amount (USD)</label>
+          <input type="number" class="input-control" placeholder="50.00" step="5.00">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-transfer')">&rarr; Cancel</button>
+        <button class="btn btn-primary" onclick="showToast('Transfer sent successfully.', 'success'); closeModal('modal-transfer');">&rarr; Send Transfer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-request">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create Payment Request</h3>
+        <button class="modal-close" onclick="closeModal('modal-request')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>Payer Email</label>
+          <input type="email" class="input-control" placeholder="client@agentwallet.internal">
+        </div>
+        <div class="form-field">
+          <label>Requested Amount (USD)</label>
+          <input type="number" class="input-control" placeholder="75.00">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-request')">&rarr; Cancel</button>
+        <button class="btn btn-primary" onclick="showToast('Payment request created with 7-day expiry.', 'info'); closeModal('modal-request');">&rarr; Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-admin-fund">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Superadmin Balance Funding</h3>
+        <button class="modal-close" onclick="closeModal('modal-admin-fund')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>Target Account</label>
+          <input type="email" class="input-control" id="admin-target-user-input" value="alex.dev@agentwallet.internal">
+        </div>
+        <div class="form-field">
+          <label>Amount to Credit (USD)</label>
+          <input type="number" class="input-control" id="admin-fund-amount-input" value="250.00">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-admin-fund')">&rarr; Cancel</button>
+        <button class="btn btn-primary" onclick="executeAdminFundAction()">&rarr; Grant Funds</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    let currentRole = 'user';
+    let availableUsd = 2435.50;
+    let reservedUsd = 14.50;
+    let isLowBalanceDemo = false;
+
+    // Toast System
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'toast-item ' + type;
+      toast.innerHTML = `
+        <div style="flex:1;">${message}</div>
+        <button onclick="this.parentElement.remove()" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:15px; line-height:1; padding:2px;">&times;</button>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3500);
+    }
+
+    // Role Switcher
+    function switchRole(role) {
+      currentRole = role;
+      document.getElementById('btn-role-user').classList.toggle('active', role === 'user');
+      document.getElementById('btn-role-admin').classList.toggle('active', role === 'admin');
+
+      const userNav = document.getElementById('user-nav-group');
+      const adminNav = document.getElementById('admin-nav-group');
+      const userEmailText = document.getElementById('user-email-text');
+      const userRoleLabel = document.getElementById('user-role-label');
+      const userAvatarText = document.getElementById('user-avatar-text');
+
+      if (role === 'user') {
+        userNav.style.display = 'block';
+        adminNav.style.display = 'none';
+        userEmailText.textContent = 'alex.dev@agentwallet.internal';
+        userRoleLabel.textContent = 'Platform User';
+        userAvatarText.textContent = 'AD';
+        showView('user-assistant');
+      } else {
+        userNav.style.display = 'none';
+        adminNav.style.display = 'block';
+        userEmailText.textContent = 'admin@agentwallet.internal';
+        userRoleLabel.textContent = 'Django Admin Superuser';
+        userAvatarText.textContent = 'SU';
+        showView('admin-hub');
+      }
+    }
+
+    // View Navigation
+    function showView(viewId) {
+      document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      const targetView = document.getElementById('view-' + viewId);
+      const targetNav = document.getElementById('nav-' + viewId);
+
+      if (targetView) targetView.classList.add('active');
+      if (targetNav) targetNav.classList.add('active');
+    }
+
+    // Modals
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    // Custom Select
+    function toggleCustomSelect(id) {
+      const wrap = document.getElementById(id);
+      const isOpen = wrap.classList.contains('open');
+      document.querySelectorAll('.custom-select-wrap').forEach(w => w.classList.remove('open'));
+      if (!isOpen) wrap.classList.add('open');
+    }
+
+    function selectCustomOption(id, value, label) {
+      const wrap = document.getElementById(id);
+      const labelSpan = document.getElementById(id + '-label');
+      if (labelSpan) labelSpan.textContent = label;
+
+      wrap.querySelectorAll('.custom-select-option').forEach(opt => {
+        opt.classList.remove('selected');
+        if (opt.textContent.trim() === label.trim()) opt.classList.add('selected');
+      });
+      wrap.classList.remove('open');
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.custom-select-wrap')) {
+        document.querySelectorAll('.custom-select-wrap').forEach(w => w.classList.remove('open'));
+      }
+    });
+
+    // Top Up Action
+    function confirmTopUpAction() {
+      const input = document.getElementById('topup-amount-input');
+      const amount = parseFloat(input.value) || 0;
+      if (amount <= 0) return;
+
+      availableUsd += amount;
+      updateDisplayBalances();
+
+      const tbody = document.getElementById('wallet-ledger-rows');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="text-muted">Just now</td>
+        <td class="num-col" style="font-size:11px;">TXN-${Math.floor(10000 + Math.random() * 90000)}-D</td>
+        <td>Simulated Deposit Session (Stripe PSP)</td>
+        <td>USD</td>
+        <td class="num-col" style="color:var(--accent-hover); font-weight:700;">+$${amount.toFixed(2)}</td>
+        <td><span class="badge badge-success">Settled</span></td>
+      `;
+      tbody.prepend(tr);
+
+      closeModal('modal-topup');
+      showToast(`Deposit completed: $${amount.toFixed(2)} USD added to available balance.`, 'success');
+    }
+
+    function updateDisplayBalances() {
+      const el = document.getElementById('disp-avail-usd');
+      const adminEl = document.getElementById('admin-alex-usd-bal');
+      const resEl = document.getElementById('disp-res-usd');
+      const adminResEl = document.getElementById('admin-alex-usd-res');
+      const sideResEl = document.getElementById('sidebar-reserved-amount');
+
+      const availStr = `$${availableUsd.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      const resStr = `$${reservedUsd.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+      if (el) el.textContent = availStr;
+      if (adminEl) adminEl.textContent = availStr;
+      if (resEl) resEl.textContent = resStr;
+      if (adminResEl) adminResEl.textContent = resStr;
+      if (sideResEl) sideResEl.textContent = `${resStr} USD Reserved`;
+    }
+
+    // Toggle Low Balance Mode
+    function toggleLowBalanceMode() {
+      isLowBalanceDemo = !isLowBalanceDemo;
+      const label = document.getElementById('label-low-bal-mode');
+      if (isLowBalanceDemo) {
+        availableUsd = 4.20;
+        label.textContent = '&rarr; Balance Mode: Low ($4.20)';
+      } else {
+        availableUsd = 2435.50;
+        label.textContent = '&rarr; Balance Mode: Normal ($2,435.50)';
+      }
+      updateDisplayBalances();
+      showToast(`Simulated available balance set to $${availableUsd.toFixed(2)} USD.`, 'info');
+    }
+
+    // Incoming Request Authorization
+    function authorizeIncomingRequest(btn) {
+      if (availableUsd < 45.00) {
+        showToast('Insufficient USD balance ($45.00 required). Please top up.', 'warning');
+        openModal('modal-topup');
+        return;
+      }
+      availableUsd -= 45.00;
+      updateDisplayBalances();
+
+      const panel = btn.closest('.panel');
+      if (panel) {
+        panel.innerHTML = `
+          <div style="display:flex; align-items:center; gap:10px; color:var(--accent-hover); font-weight:600;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Payment authorized and settled: $45.00 USD sent to sam.vendor.
+          </div>
+        `;
+      }
+      showToast('Payment request settled.', 'success');
+    }
+
+    // Interactive Clarification Branching
+    function selectClarificationOption(type) {
+      const container = document.getElementById('dynamic-clarification-result');
+      if (!container) return;
+
+      if (type === 'physical') {
+        container.innerHTML = `
+          <div class="budget-estimate-card" style="margin-top:10px;">
+            <div class="flex-between">
+              <div>
+                <span class="badge badge-info">&rarr; Budget Projection</span>
+                <h4 style="font-size:14px; font-weight:700; color:var(--text-primary); margin-top:3px;">Physical Illuminated 3D Storefront Sign</h4>
+              </div>
+              <span class="badge badge-success">Confidence: Medium</span>
+            </div>
+
+            <div class="estimate-range-grid">
+              <div>
+                <div class="estimate-tier-label">Low Scope</div>
+                <div class="estimate-tier-val">$850</div>
+              </div>
+              <div>
+                <div class="estimate-tier-label">Typical Scope</div>
+                <div class="estimate-tier-val typical">$1,450</div>
+              </div>
+              <div>
+                <div class="estimate-tier-label">High Scope</div>
+                <div class="estimate-tier-val">$2,200</div>
+              </div>
+            </div>
+
+            <table class="line-items-table">
+              <thead><tr><th>Component</th><th>Details</th><th style="text-align:right;">Cost (USD)</th></tr></thead>
+              <tbody>
+                <tr><td>Acrylic & Metal Fabrication</td><td>3-inch depth, CNC laser cut</td><td class="num-col" style="text-align:right;">$720.00</td></tr>
+                <tr><td>Internal LED Modules</td><td>IP67 weatherproof 12V modules</td><td class="num-col" style="text-align:right;">$350.00</td></tr>
+                <tr><td>Mounting & Power Supply</td><td>Raceway mount and transformer</td><td class="num-col" style="text-align:right;">$380.00</td></tr>
+              </tbody>
+            </table>
+
+            <div style="font-size:11px; color:var(--text-dim);">
+              Assumptions: 5-foot width, standard exterior brick wall mount. Excludes municipal electrical permit fees.
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Physical 3D Sign estimate saved to database.', 'success')">
+                &rarr; Save Budget Draft
+              </button>
+            </div>
+          </div>
+        `;
+        showToast('Clarification logged: Physical Storefront Sign scope loaded.', 'info');
+      } else {
+        container.innerHTML = `
+          <div class="budget-estimate-card" style="margin-top:10px;">
+            <div class="flex-between">
+              <div>
+                <span class="badge badge-info">&rarr; Budget Projection</span>
+                <h4 style="font-size:14px; font-weight:700; color:var(--text-primary); margin-top:3px;">Digital 3D CGI Sign Asset</h4>
+              </div>
+              <span class="badge badge-success">Confidence: High</span>
+            </div>
+
+            <div class="estimate-range-grid">
+              <div>
+                <div class="estimate-tier-label">Low Scope</div>
+                <div class="estimate-tier-val">$150</div>
+              </div>
+              <div>
+                <div class="estimate-tier-label">Typical Scope</div>
+                <div class="estimate-tier-val typical">$300</div>
+              </div>
+              <div>
+                <div class="estimate-tier-label">High Scope</div>
+                <div class="estimate-tier-val">$600</div>
+              </div>
+            </div>
+
+            <div style="font-size:11px; color:var(--text-dim);">
+              Includes 3D Blender mesh, 4K PBR textures, transparent alpha renders, and glTF export.
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Digital 3D Asset estimate saved.', 'success')">
+                &rarr; Save Budget Draft
+              </button>
+            </div>
+          </div>
+        `;
+        showToast('Clarification logged: Digital 3D Asset scope loaded.', 'info');
+      }
+    }
+
+    // Purchase Confirmation Execution
+    function executePurchaseConfirmation() {
+      const container = document.getElementById('purchase-status-injection');
+      const itemPrice = 14.50;
+
+      if (availableUsd < itemPrice) {
+        const shortfall = (itemPrice - availableUsd).toFixed(2);
+        container.innerHTML = `
+          <div class="shortfall-box">
+            <div style="font-weight:700; color:var(--danger-primary); display:flex; align-items:center; gap:6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Transaction Declined: Insufficient USD Balance
+            </div>
+            <div style="font-size:12px; color:var(--text-primary);">
+              Required: $14.50 USD | Current Available: $${availableUsd.toFixed(2)} USD (Shortfall: $${shortfall} USD)
+            </div>
+            <div style="font-size:11px; color:var(--text-dim);">
+              Add funds directly in chat to immediately complete your order:
+            </div>
+            <div class="quick-fund-chips">
+              <button class="fund-chip-btn" onclick="quickTopUpInChat(15.00)">&rarr; +$15 Instant Top Up</button>
+              <button class="fund-chip-btn" onclick="quickTopUpInChat(25.00)">&rarr; +$25 Top Up</button>
+              <button class="fund-chip-btn" onclick="quickTopUpInChat(50.00)">&rarr; +$50 Top Up</button>
+              <button class="fund-chip-btn" onclick="openModal('modal-topup')">&rarr; Custom Top Up...</button>
+            </div>
+          </div>
+        `;
+        showToast(`Purchase declined: Shortfall of $${shortfall} USD.`, 'danger');
+      } else {
+        availableUsd -= itemPrice;
+        reservedUsd += itemPrice;
+        updateDisplayBalances();
+
+        const btn = document.getElementById('btn-confirm-purchase');
+        if (btn) btn.disabled = true;
+
+        container.innerHTML = `
+          <div style="background:var(--accent-soft); border:1px solid var(--accent-primary); border-radius:6px; padding:12px; margin-top:8px;">
+            <div style="font-weight:700; color:var(--accent-hover); margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Order #ORD-7749 Confirmed & Funds Reserved
+            </div>
+            <div style="font-size:12px; color:var(--text-primary); line-height:1.4;">
+              $14.50 USD atomically reserved from platform ledger. Merchant Apex Sporting Goods confirmed order receipt. Updated available balance: $${availableUsd.toFixed(2)} USD.
+            </div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Receipt #ORD-7749 downloaded.', 'success')">
+                &rarr; Download Receipt
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="showView('user-wallet')">
+                &rarr; View in Wallet Ledger
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Add to wallet ledger
+        const tbody = document.getElementById('wallet-ledger-rows');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="text-muted">Just now</td>
+          <td class="num-col" style="font-size:11px;">TXN-77490-R</td>
+          <td>Atomic Balance Reservation (#ORD-7749)</td>
+          <td>USD</td>
+          <td class="num-col" style="color:var(--warning-primary); font-weight:700;">-$14.50</td>
+          <td><span class="badge badge-warning">Reserved</span></td>
+        `;
+        tbody.prepend(tr);
+        showToast('Order confirmed and $14.50 reserved from wallet.', 'success');
+      }
+    }
+
+    // Quick In-Chat Top Up
+    function quickTopUpInChat(amount) {
+      availableUsd += amount;
+      updateDisplayBalances();
+
+      const tbody = document.getElementById('wallet-ledger-rows');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="text-muted">Just now</td>
+        <td class="num-col" style="font-size:11px;">TXN-${Math.floor(10000 + Math.random() * 90000)}-D</td>
+        <td>In-Chat Quick Deposit (Simulated Card)</td>
+        <td>USD</td>
+        <td class="num-col" style="color:var(--accent-hover); font-weight:700;">+$${amount.toFixed(2)}</td>
+        <td><span class="badge badge-success">Settled</span></td>
+      `;
+      tbody.prepend(tr);
+
+      const statusBox = document.getElementById('purchase-status-injection');
+      if (statusBox) {
+        statusBox.innerHTML = `
+          <div style="background:var(--accent-soft); border:1px solid var(--accent-primary); border-radius:6px; padding:10px; margin-top:8px; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-weight:600; color:var(--accent-hover);">&rarr; Top Up of $${amount.toFixed(2)} USD successful! Ready to purchase.</span>
+            <button class="btn btn-primary btn-sm" onclick="executePurchaseConfirmation()">&rarr; Retry Confirm Purchase</button>
+          </div>
+        `;
+      }
+      showToast(`Quick deposit of $${amount.toFixed(2)} USD completed!`, 'success');
+    }
+
+    // Chat Message Flow
+    function fillAndSend(text) {
+      const input = document.getElementById('assistant-input-box');
+      if (input) {
+        input.value = text;
+        sendAssistantMessage();
+      }
+    }
+
+    function sendAssistantMessage() {
+      const input = document.getElementById('assistant-input-box');
+      const val = input.value.trim();
+      if (!val) return;
+
+      const stream = document.getElementById('chat-messages-stream');
+      const typingBubble = document.getElementById('typing-bubble');
+      const typingText = document.getElementById('typing-text');
+
+      // User Message Bubble
+      const userRow = document.createElement('div');
+      userRow.className = 'message-row user';
+      userRow.innerHTML = `
+        <div class="message-avatar user-av">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/></svg>
+        </div>
+        <div class="message-bubble">
+          <div>${val}</div>
+        </div>
+      `;
+      stream.appendChild(userRow);
+      input.value = '';
+      stream.scrollTop = stream.scrollHeight;
+
+      // Show Animated Typing Indicator
+      typingBubble.style.display = 'flex';
+      typingText.textContent = `AI Assistant is evaluating: "${val.slice(0, 30)}..."`;
+
+      // Contextual Assistant Response Simulation
+      setTimeout(() => {
+        typingBubble.style.display = 'none';
+
+        const agentRow = document.createElement('div');
+        agentRow.className = 'message-row';
+
+        const lower = val.toLowerCase();
+        let contentHtml = '';
+
+        if (lower.includes('shoe') || lower.includes('buy') || lower.includes('product') || lower.includes('jacket')) {
+          contentHtml = `
+            <div>I scanned verified merchants and found a compliant catalog item matching your requirements:</div>
+            <div class="product-proposal-card">
+              <div class="proposal-header">
+                <div>
+                  <h4 style="font-size:14px; font-weight:700; color:var(--text-primary);">AeroSprint Lightweight Trainers (Size 10)</h4>
+                  <span style="font-size:12px; color:var(--text-muted);">Seller: Apex Sporting Goods Direct (SKU: RUN-SHOE-10)</span>
+                </div>
+                <div class="proposal-price-tag">$14.50 USD</div>
+              </div>
+              <div class="fingerprint-pill">
+                <span>Fingerprint: sha256:7ca82bf1094df8217ec882194b0</span>
+              </div>
+              <div class="flex-between">
+                <span class="badge badge-success">&rarr; Policy Passed ($14.50 &le; $50.00 Cap)</span>
+                <button class="btn btn-primary btn-sm" onclick="executePurchaseConfirmation()">
+                  &rarr; Confirm Purchase ($14.50)
+                </button>
+              </div>
+            </div>
+          `;
+        } else if (lower.includes('sign') || lower.includes('3d') || lower.includes('estimate') || lower.includes('budget') || lower.includes('cost')) {
+          contentHtml = `
+            <div>I analyzed market pricing evidence for your requested outcome:</div>
+            <div class="budget-estimate-card">
+              <div class="flex-between">
+                <div>
+                  <span class="badge badge-info">&rarr; Budget Projection</span>
+                  <h4 style="font-size:14px; font-weight:700; color:var(--text-primary); margin-top:3px;">Physical Illuminated 3D Storefront Sign</h4>
+                </div>
+                <span class="badge badge-success">Confidence: Medium</span>
+              </div>
+              <div class="estimate-range-grid">
+                <div><div class="estimate-tier-label">Low</div><div class="estimate-tier-val">$850</div></div>
+                <div><div class="estimate-tier-label">Typical</div><div class="estimate-tier-val typical">$1,450</div></div>
+                <div><div class="estimate-tier-label">High</div><div class="estimate-tier-val">$2,200</div></div>
+              </div>
+              <div style="font-size:11px; color:var(--text-dim);">
+                Includes CNC metal fabrication, IP67 LEDs, and raceway mounting hardware.
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Estimate saved to database.', 'success')">
+                  &rarr; Save Budget Draft
+                </button>
+              </div>
+            </div>
+          `;
+        } else if (lower.includes('website') || lower.includes('saas') || lower.includes('app')) {
+          contentHtml = `
+            <div>Here is a staged project roadmap and cost estimate for a modern web application:</div>
+            <div class="budget-estimate-card">
+              <div class="flex-between">
+                <div>
+                  <span class="badge badge-info">&rarr; Project Scope</span>
+                  <h4 style="font-size:14px; font-weight:700; color:var(--text-primary); margin-top:3px;">FastAPI & Next.js SaaS Architecture</h4>
+                </div>
+                <span class="badge badge-success">Confidence: High</span>
+              </div>
+              <div class="estimate-range-grid">
+                <div><div class="estimate-tier-label">MVP</div><div class="estimate-tier-val">$3,500</div></div>
+                <div><div class="estimate-tier-label">Typical</div><div class="estimate-tier-val typical">$5,800</div></div>
+                <div><div class="estimate-tier-label">Full Suite</div><div class="estimate-tier-val">$9,200</div></div>
+              </div>
+              <div style="font-size:11px; color:var(--text-dim);">
+                Deliverables: PostgreSQL schema, REST API, responsive UI, authentication, and Docker deployment.
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Project scope saved.', 'success')">
+                  &rarr; Save Project Plan
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          contentHtml = `
+            <div>I can help you gather requirements, calculate realistic budget estimates, compare suppliers, or complete policy-checked purchases. What specific outcome are you looking for?</div>
+            <div class="clarification-options" style="margin-top:6px;">
+              <button class="clarification-chip" onclick="fillAndSend('I need a shirt under $50')">&rarr; Buy a product</button>
+              <button class="clarification-chip" onclick="fillAndSend('How much would a 3D sign cost?')">&rarr; Estimate a project budget</button>
+              <button class="clarification-chip" onclick="fillAndSend('What budget do I need to build a website?')">&rarr; Scope a software project</button>
+            </div>
+          `;
+        }
+
+        agentRow.innerHTML = `
+          <div class="message-avatar agent-av">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div class="message-bubble">${contentHtml}</div>
+        `;
+
+        stream.appendChild(agentRow);
+        stream.scrollTop = stream.scrollHeight;
+      }, 700);
+    }
+
+    function resetConversation() {
+      const stream = document.getElementById('chat-messages-stream');
+      stream.innerHTML = `
+        <div class="message-row">
+          <div class="message-avatar agent-av">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div class="message-bubble">
+            <div>Chat reset. What would you like to buy, plan, compare, or budget for?</div>
+            <div class="text-dim" style="font-size:11px;">AgentGuard Guardrails active.</div>
+          </div>
+        </div>
+      `;
+      showToast('Conversation cleared.', 'info');
+    }
+
+    // Admin Funding Action
+    function populateAdminFundModal(email) {
+      document.getElementById('admin-target-user-input').value = email;
+      openModal('modal-admin-fund');
+    }
+
+    function executeAdminFundAction() {
+      const email = document.getElementById('admin-target-user-input').value;
+      const amt = parseFloat(document.getElementById('admin-fund-amount-input').value) || 0;
+
+      if (email === 'alex.dev@agentwallet.internal') {
+        availableUsd += amt;
+        updateDisplayBalances();
+      }
+
+      closeModal('modal-admin-fund');
+      showToast(`Granted $${amt.toFixed(2)} USD to user ${email}. Ledger updated.`, 'success');
+    }
+  </script>
+</body>
+</html>

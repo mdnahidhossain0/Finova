@@ -1,0 +1,16 @@
+{% comment %}Every field of an auth form. Password fields get a show/hide control. Pass form=<form> when it has another name.{% endcomment %}
+{% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}{% if field.widget_type == "password" %}
+<div class="field{% if field.errors %} has-error{% endif %}">
+  <div class="field-label"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{% if not field.field.required %}<span class="field-optional">Optional</span>{% endif %}</div>
+  <div class="login-password" data-password-wrap>
+    {{ field }}
+    <button class="login-password-toggle" type="button" data-password-toggle data-revealed="false" aria-controls="{{ field.id_for_label }}" aria-label="Show {{ field.label|lower }}" data-show-label="Show {{ field.label|lower }}" data-hide-label="Hide {{ field.label|lower }}" hidden>
+      <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+    </button>
+  </div>
+  {% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+  {{ field.errors }}
+</div>
+{% else %}{% include "partials/field.html" %}{% endif %}{% endfor %}

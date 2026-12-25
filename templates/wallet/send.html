@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Send · Finova{% endblock %}
+{% block content %}
+<div class="send-shell">
+  <a class="back-link" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Wallet overview</a>
+  <header class="send-header">
+    <p class="eyebrow">Send USDT</p>
+    <h1>Choose where to send</h1>
+    <p>Use a private transfer key for another Finova user, or send to an external wallet on TON or Polygon.</p>
+  </header>
+
+  <div class="send-options">
+    <a class="send-option send-option-internal" href="{% url 'wallet:transfer_new' %}">
+      <span class="send-option-topline">
+        <span class="send-option-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 8h11m0 0-3-3m3 3-3 3M17 16H6m0 0 3 3m-3-3 3-3"/></svg>
+        </span>
+        <span class="status status-ready">Recommended</span>
+      </span>
+      <span class="send-option-copy">
+        <strong>Internal transfer</strong>
+        <small>Send USDT privately to another Finova user.</small>
+      </span>
+      <span class="send-option-details">
+        <span><small>Recipient</small><strong>Transfer key</strong></span>
+        <span><small>Fee</small><strong>Free</strong></span>
+        <span><small>Speed</small><strong>Instant</strong></span>
+      </span>
+      <span class="send-option-action">Continue <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="send-option send-option-external" href="{% url 'wallet:external_transfer' %}">
+      <span class="send-option-topline">
+        <span class="send-option-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="m9 9 6 6m0-6-6 6"/></svg>
+        </span>
+        {% if custody_enabled %}<span class="status status-ready">On-chain</span>{% else %}<span class="status status-pending">Custody setup required</span>{% endif %}
+      </span>
+      <span class="send-option-copy">
+        <strong>External wallet</strong>
+        <small>Send USDT to a TON or Polygon wallet address.</small>
+      </span>
+      <span class="send-option-details">
+        <span><small>Asset</small><strong>USDT</strong></span>
+        <span><small>Networks</small><strong>TON · Polygon</strong></span>
+        <span><small>Status</small><strong>{% if custody_enabled %}Connected{% else %}Not connected{% endif %}</strong></span>
+      </span>
+      <span class="send-option-action">{% if custody_enabled %}Continue{% else %}Check an address{% endif %} <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+
+  <section class="privacy-note" aria-label="Transfer privacy">
+    <span class="privacy-note-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.6 2.9 8.4 7 10 4.1-1.6 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    </span>
+    <span><strong>Your privacy is protected</strong><small>Internal transfers never reveal your email. External transfers are public on the selected blockchain.</small></span>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+# Environment and secrets
+.env
+.env.production
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Docker volumes
+pgdata/
+
+# Test and coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# Static collection output
+staticfiles/
+
+# Web3 wallet: dependencies and build output (rebuilt by `npm run build` in frontend/)
+frontend/node_modules/
+static/web3/
+
+# Temporary uploads and scratch files
+tmp/
+media/
+
+# Backups (stored outside repository)
+backups/

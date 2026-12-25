@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ spec.name|default:"Connection" }} · Finova{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/agent.css' %}?v=20261125c">{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'assistant:apps' %}"><span aria-hidden="true">←</span> Connections</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">{% if spec.sandbox %}Sandbox connection{% else %}Connection{% endif %}</p>
+    <h1>{{ spec.name|default:connection.provider }}</h1>
+    <p><span class="status {% if connection.status == 'ACTIVE' %}status-ready{% else %}status-failed{% endif %}">{{ connection.get_status_display }}</span></p>
+  </div>
+</header>
+
+<section class="panel panel-narrow" aria-labelledby="permissions-heading">
+  <h2 id="permissions-heading">What the assistant may do</h2>
+  {% if connection.status == 'ACTIVE' %}
+  <p class="muted">Turn off anything you don't want the assistant to use. Items marked “Approval each time” never run until you approve the exact item and price.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <fieldset class="consent-scopes">
+      <legend class="sr-only">Permissions</legend>
+      {% for row in capabilities %}
+      <label class="check"><input type="checkbox" name="capabilities" value="{{ row.capability.code }}"{% if row.granted %} checked{% endif %}{% if not row.available %} disabled{% endif %}>
+        <span>{{ row.capability.label }}{% if row.capability.sensitive %} <span class="status status-pending">Approval each time</span>{% endif %}{% if not row.available %} <small class="muted">(not granted at sign-in; reconnect to add)</small>{% endif %}</span></label>
+      {% endfor %}
+    </fieldset>
+    <button type="submit">Save permissions</button>
+  </form>
+  {% else %}
+  <p class="notice warning">This connection's sign-in stopped working. Reconnect to use it again.</p>
+  <a class="button" href="{% url 'connectors:connect' connection.provider %}">Reconnect</a>
+  {% endif %}
+  <dl class="review-list">
+    {% if connection.account_label %}<div><dt>Account</dt><dd>{{ connection.account_label }}</dd></div>{% endif %}
+    <div><dt>Connected</dt><dd>{{ connection.connected_at }}</dd></div>
+    <div><dt>Last used</dt><dd>{{ connection.last_used_at|default:"Not yet" }}</dd></div>
+    <div><dt>Sign-in storage</dt><dd>Encrypted token (key {{ connection.key_version|default:"none" }})</dd></div>
+  </dl>
+</section>
+
+<section class="panel panel-narrow destructive-confirmation" aria-labelledby="disconnect-heading">
+  <h2 id="disconnect-heading">Disconnect</h2>
+  <p class="muted">Revokes Finova's access at {{ spec.name|default:"the platform" }} and deletes the saved sign-in. Tasks that need it will stop.</p>
+  <form method="post" action="{% url 'connectors:disconnect' connection.id %}">
+    {% csrf_token %}
+    <button type="submit" class="button-danger">Disconnect {{ spec.name|default:"platform" }}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+# Web3 wallet front end: type-checked, tested and bundled into static/web3/.
+FROM node:22.21.1-alpine AS web3
+WORKDIR /build/frontend
+COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm test && npm run build
+
+FROM python:3.14-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=config.settings.production
+WORKDIR /app
+COPY requirements/base.txt /app/requirements/base.txt
+RUN python -m pip install --no-cache-dir -r requirements/base.txt \
+    && useradd --create-home --uid 10001 agentwallet
+COPY --chown=agentwallet:agentwallet . /app
+COPY --from=web3 --chown=agentwallet:agentwallet /build/static/web3 /app/static/web3
+RUN mkdir -p /app/staticfiles /app/media && chown agentwallet:agentwallet /app/staticfiles /app/media
+USER agentwallet
+EXPOSE 8000
+CMD ["sh", "-c", "python manage.py collectstatic --noinput && exec gunicorn config.wsgi:application --config config/gunicorn.py"]

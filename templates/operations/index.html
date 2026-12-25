@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Operations · Finova{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">Restricted workspace</p><h1>Operations</h1><p class="muted">Sensitive actions require explicit domain permissions and are audited.</p></div>
+</header>
+<div class="result-grid">
+  {% if can_resolve %}<a class="panel feature-link" href="{% url 'operations:disputes' %}"><h2>Disputes</h2><p>{{ dispute_count }} awaiting review.</p></a>{% endif %}
+  {% if can_audit %}<a class="panel feature-link" href="{% url 'operations:security' %}"><h2>Security events</h2><p>Review blocked and abnormal outcomes.</p></a>{% endif %}
+  {% if user.is_superuser %}<a class="panel feature-link" href="{% url 'operations:providers' %}"><h2>AI providers</h2><p>Configure encrypted provider credentials.</p></a>{% endif %}
+  {% if can_recover %}<a class="panel feature-link" href="{% url 'operations:recovery' %}"><h2>Recovery</h2><p>Retention and restore evidence.</p></a>{% endif %}
+</div>
+{% if not can_resolve and not can_audit and not can_recover and not user.is_superuser %}<section class="panel"><p class="empty">No operational permissions are assigned to this account.</p></section>{% endif %}
+{% endblock %}
